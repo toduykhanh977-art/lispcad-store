@@ -1620,7 +1620,11 @@ function handleActivateLisp(req, res) {
   const machineIdRaw = (req.body && req.body.machineId) || (req.query && req.query.machineId) || "";
   const format = (req.query && req.query.format) || (req.body && req.body.format) || "json";
 
-  const orderCode = String(orderCodeRaw).trim().toUpperCase();
+  const cleanInput = String(orderCodeRaw)
+    .trim()
+    .toUpperCase()
+    .replace(/^#+/, "")
+    .replace(/\s+/g, "");
   const machineId = String(machineIdRaw).trim();
 
   const reply = (ok, statusCode, status, message, extra = {}) => {
@@ -1630,14 +1634,55 @@ function handleActivateLisp(req, res) {
     return res.status(statusCode).json({ ok, status, message, ...extra });
   };
 
-  if (!orderCode || !machineId) {
+  if (!cleanInput || !machineId) {
     return reply(false, 400, "MISSING_PARAMS", "Thieu ma don hang hoac ma may tinh!");
   }
 
   const db = readDb();
-  const order = (db.orders || []).find(o => String(o.orderCode || "").toUpperCase() === orderCode);
+  const orders = db.orders || [];
+
+  // 1. Tạo danh sách mã ứng viên (loại bỏ tiền tố LISPCAD / LISP nếu khách copy nhầm nội dung chuyển khoản)
+  const candidates = [cleanInput];
+  const strippedPrefix = cleanInput.replace(/^(?:LISPCAD|LISP)[_-]?/, "");
+  if (strippedPrefix && strippedPrefix !== cleanInput && strippedPrefix.length >= 4) {
+    candidates.push(strippedPrefix);
+  }
+
+  let order = orders.find(o => candidates.includes(String(o.orderCode || "").trim().toUpperCase()));
+
+  // 2. Nếu không khớp mã đơn -> kiểm tra xem khách có nhập nhầm Số điện thoại không
   if (!order) {
-    return reply(false, 404, "NOT_FOUND", "Ma don hang khong ton tai tren he thong!");
+    const inputDigits = cleanInput.replace(/\D/g, "").replace(/^84/, "0");
+    if (inputDigits.length >= 9 && inputDigits.length <= 11) {
+      const paidByPhone = orders.filter(o => {
+        const p = String(o.customerPhone || "").replace(/\D/g, "").replace(/^84/, "0");
+        return p && p === inputDigits && o.status === "PAID";
+      });
+      if (paidByPhone.length > 0) {
+        // Ưu tiên đơn đã kích hoạt trên đúng máy này, hoặc đơn chưa kích hoạt mới nhất
+        order = paidByPhone.find(o => o.activatedMachineId === machineId)
+          || [...paidByPhone].reverse().find(o => !o.activatedMachineId)
+          || paidByPhone[paidByPhone.length - 1];
+      }
+    }
+  }
+
+  if (!order) {
+    console.log(`⚠️ [License] Không tìm thấy mã: "${orderCodeRaw}" (clean: "${cleanInput}") từ máy ${machineId}`);
+    if (cleanInput === "CAD123456" || cleanInput === "123456") {
+      return reply(
+        false,
+        404,
+        "EXAMPLE_CODE",
+        "Ban dang nhap ma vi du (CAD123456)! Hay nhap dung MA DON HANG cua ban (xem trong Email/Zalo hoac trang tai file)."
+      );
+    }
+    return reply(
+      false,
+      404,
+      "NOT_FOUND",
+      "Ma don hang khong ton tai! Kiem tra lai Ma don hang trong Email/Zalo hoac vao tinhocclick.com -> Lay lai link da mua."
+    );
   }
   if (order.status !== "PAID") {
     return reply(false, 403, "UNPAID", "Don hang nay chua thanh toan thanh cong!");
@@ -1648,11 +1693,11 @@ function handleActivateLisp(req, res) {
     order.activatedAt = new Date().toISOString();
     writeDb(db);
     console.log(`🔐 [License] Kích hoạt lần đầu đơn #${order.orderCode} cho máy: ${machineId}`);
-    return reply(true, 200, "ACTIVATED", "Kich hoat ban quyen 1 may thanh cong!", { machineId });
+    return reply(true, 200, "ACTIVATED", "Kich hoat ban quyen 1 may thanh cong!", { machineId, orderCode: order.orderCode });
   }
 
   if (order.activatedMachineId === machineId) {
-    return reply(true, 200, "VERIFIED", "Ban quyen hop le!", { machineId });
+    return reply(true, 200, "VERIFIED", "Ban quyen hop le!", { machineId, orderCode: order.orderCode });
   }
 
   console.log(`⛔ [License] Từ chối đơn #${order.orderCode}: đã khóa máy ${order.activatedMachineId}, thử chạy trên ${machineId}`);
