@@ -260,34 +260,77 @@
 
         if (data.isPaid) {
           successState.style.display = 'block';
-          productNameText.innerText = data.productName || 'LispCAD';
-          const licBox = document.getElementById('license-order-code-box');
-          if (licBox) licBox.innerText = code;
-
+          const isBundle = Array.isArray(data.bundleOrders) && data.bundleOrders.length > 1;
           const licActivationEl = document.getElementById('license-activation-box');
           const apploadGuideEl = document.getElementById('lisp-appload-guide-box');
-          if (data.requireLicense) {
-            if (licActivationEl) licActivationEl.style.display = 'block';
-            if (apploadGuideEl) apploadGuideEl.style.display = 'block';
-          } else {
+          const autoNoteEl = document.getElementById('auto-download-note');
+          const boxDlMode = document.getElementById('box-download-mode');
+
+          if (isBundle) {
+            productNameText.innerText = `Bộ ${data.bundleOrders.length} sản phẩm đã tách thành ${data.bundleOrders.length} đơn riêng`;
+            orderCodeText.innerText = data.bundleOrders.map(b => '#' + b.orderCode).join(', ');
             if (licActivationEl) licActivationEl.style.display = 'none';
-            if (apploadGuideEl) apploadGuideEl.style.display = 'none';
-          }
+            if (downloadBtn) downloadBtn.style.display = 'none';
+            if (autoNoteEl) autoNoteEl.innerHTML = '📦 Đơn hàng của bạn đã được tách riêng từng sản phẩm bên dưới. Hãy bấm tải từng file và dùng đúng Mã đơn tương ứng khi kích hoạt trong AutoCAD!';
 
-          const downloadUrl = `/download/${code}`;
-          downloadBtn.href = downloadUrl;
-          secondaryDownloadBtn.href = downloadUrl;
+            const hasAnyLicense = data.bundleOrders.some(b => b.requireLicense);
+            if (apploadGuideEl) apploadGuideEl.style.display = hasAnyLicense ? 'block' : 'none';
 
-          // Nếu sản phẩm / File CAD có nhiều file (VD: PDF + RAR), hiển thị thêm nút tải từng file
-          if (Array.isArray(data.downloadFiles) && data.downloadFiles.length > 1) {
-            const boxDl = document.getElementById('box-download');
-            if (boxDl && !document.getElementById('multi-file-downloads')) {
-              const listDiv = document.createElement('div');
-              listDiv.id = 'multi-file-downloads';
-              listDiv.style.cssText = 'margin-top: 14px; display: flex; flex-direction: column; gap: 8px; text-align: left;';
-              listDiv.innerHTML = '<div style="font-size: 0.85rem; color: #94a3b8; font-weight: 700;">📦 Bộ file đi kèm trong đơn hàng của bạn:</div>' +
-                data.downloadFiles.map(f => `<a href="${f.url}" class="btn-buy" style="text-decoration: none; display: block; text-align: center; padding: 10px 14px; font-size: 0.9rem; background: #0284c7;">⬇️ Tải: ${f.name}</a>`).join('');
-              boxDl.appendChild(listDiv);
+            if (boxDlMode && !document.getElementById('bundle-orders-list')) {
+              const bundleDiv = document.createElement('div');
+              bundleDiv.id = 'bundle-orders-list';
+              bundleDiv.style.cssText = 'display: flex; flex-direction: column; gap: 12px; margin-bottom: 14px; text-align: left;';
+              bundleDiv.innerHTML = data.bundleOrders.map((b, idx) => {
+                const files = (Array.isArray(b.downloadFiles) && b.downloadFiles.length > 0)
+                  ? b.downloadFiles
+                  : [{ name: b.productName, url: b.downloadUrl }];
+                const fileBtns = files.map(f =>
+                  `<a href="${f.url}" class="btn-buy" style="display: block; text-decoration: none; text-align: center; padding: 10px 14px; font-size: 0.92rem; font-weight: 800; border-radius: 8px; background: linear-gradient(135deg, #16a34a 0%, #22c55e 100%); color: #fff; margin-top: 6px;">📥 Tải: ${f.name}</a>`
+                ).join('');
+                const licHtml = b.requireLicense ? `
+                  <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; background: rgba(2,132,199,0.14); border: 1px solid #38bdf8; border-radius: 8px; padding: 8px 10px;">
+                    <span style="font-size: 0.82rem; color: #e2e8f0;">🔐 Mã kích hoạt: <strong style="font-family: Consolas, monospace; color: #fbbf24; font-size: 0.95rem;">${b.orderCode}</strong></span>
+                    <button type="button" onclick="navigator.clipboard.writeText('${b.orderCode}'); this.innerText='✅ Đã Copy'; setTimeout(()=>this.innerText='📋 Copy Mã', 1800);" style="background: #0284c7; color: #fff; border: none; border-radius: 6px; padding: 5px 10px; font-size: 0.78rem; font-weight: 700; cursor: pointer;">📋 Copy Mã</button>
+                  </div>` : '';
+                return `
+                  <div style="background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 12px 14px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
+                      <strong style="color: #38bdf8; font-size: 0.95rem;">${idx + 1}. ${b.productName}</strong>
+                      <span style="font-family: Consolas, monospace; color: #fbbf24; font-weight: 800; font-size: 0.85rem;">#${b.orderCode}</span>
+                    </div>
+                    ${licHtml}
+                    ${fileBtns}
+                  </div>`;
+              }).join('');
+              boxDlMode.insertBefore(bundleDiv, boxDlMode.firstChild);
+            }
+          } else {
+            productNameText.innerText = data.productName || 'LispCAD';
+            const licBox = document.getElementById('license-order-code-box');
+            if (licBox) licBox.innerText = code;
+
+            if (data.requireLicense) {
+              if (licActivationEl) licActivationEl.style.display = 'block';
+              if (apploadGuideEl) apploadGuideEl.style.display = 'block';
+            } else {
+              if (licActivationEl) licActivationEl.style.display = 'none';
+              if (apploadGuideEl) apploadGuideEl.style.display = 'none';
+            }
+
+            const downloadUrl = `/download/${code}`;
+            downloadBtn.href = downloadUrl;
+            secondaryDownloadBtn.href = downloadUrl;
+
+            // Nếu sản phẩm / File CAD có nhiều file (VD: PDF + RAR), hiển thị thêm nút tải từng file
+            if (Array.isArray(data.downloadFiles) && data.downloadFiles.length > 1) {
+              if (boxDlMode && !document.getElementById('multi-file-downloads')) {
+                const listDiv = document.createElement('div');
+                listDiv.id = 'multi-file-downloads';
+                listDiv.style.cssText = 'margin-top: 14px; display: flex; flex-direction: column; gap: 8px; text-align: left;';
+                listDiv.innerHTML = '<div style="font-size: 0.85rem; color: #94a3b8; font-weight: 700;">📦 Bộ file đi kèm trong đơn hàng của bạn:</div>' +
+                  data.downloadFiles.map(f => `<a href="${f.url}" class="btn-buy" style="text-decoration: none; display: block; text-align: center; padding: 10px 14px; font-size: 0.9rem; background: #0284c7;">⬇️ Tải: ${f.name}</a>`).join('');
+                boxDlMode.appendChild(listDiv);
+              }
             }
           }
 
@@ -304,11 +347,13 @@
           const prefillText = encodeURIComponent(`Chào shop Tin Học Click, tôi vừa thanh toán thành công đơn hàng #${code} (${data.productName}). SĐT của tôi: ${phone}. Gửi link tải qua Zalo giúp tôi nhé!`);
           zaloChatBtn.href = `https://zalo.me/${adminPhone}?text=${prefillText}`;
 
-          // Luôn hiển thị nút tải & tự động kích hoạt tải sau 1.5 giây
+          // Luôn hiển thị nút tải & tự động kích hoạt tải sau 1.5 giây (nếu là đơn lẻ)
           switchDeliveryMode('download');
-          setTimeout(() => {
-            window.location.href = downloadUrl;
-          }, 1500);
+          if (!isBundle) {
+            setTimeout(() => {
+              window.location.href = `/download/${code}`;
+            }, 1500);
+          }
         } else if (data.status === 'PENDING_CONFIRMATION' || data.status === 'PENDING') {
           pendingState.style.display = 'block';
           document.getElementById('pending-order-code').innerText = '#' + code;

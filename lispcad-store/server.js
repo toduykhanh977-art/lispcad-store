@@ -415,6 +415,18 @@ function completeOrderPaid(order, db) {
   }
 }
 
+// Helper duyệt đơn hàng và tất cả các đơn tách cùng giỏ hàng (bundleOrderCode)
+function approveOrderAndBundle(order, db) {
+  completeOrderPaid(order, db);
+  if (order.bundleOrderCode) {
+    (db.orders || []).forEach(o => {
+      if (o !== order && o.bundleOrderCode === order.bundleOrderCode && o.status !== "PAID") {
+        completeOrderPaid(o, db);
+      }
+    });
+  }
+}
+
 // ==========================================
 // 1. API DÀNH CHO KHÁCH HÀNG (PUBLIC)
 // ==========================================
@@ -611,6 +623,8 @@ app.post("/api/public/create-order", (req, res) => {
   // Áp dụng mã giảm giá nếu khách có nhập
   let appliedCouponCode = "";
   let discountAmount = 0;
+  let couponProductId = "";
+  const originalTotal = totalAmount;
   if (couponCode && String(couponCode).trim()) {
     const check = evaluateCoupon(db, couponCode, totalAmount, orderItems);
     if (!check.valid) {
@@ -619,6 +633,7 @@ app.post("/api/public/create-order", (req, res) => {
     appliedCouponCode = check.coupon.code;
     discountAmount = check.discountAmount;
     totalAmount = check.finalAmount;
+    couponProductId = check.coupon.productId ? String(check.coupon.productId) : "";
     check.coupon.usedCount = (Number(check.coupon.usedCount) || 0) + 1;
   }
 
@@ -637,44 +652,90 @@ app.post("/api/public/create-order", (req, res) => {
   const digits = String(customerPhone || "").replace(/\D/g, "");
   const last4 = digits.length >= 4 ? digits.slice(-4) : String(Math.floor(1000 + Math.random() * 9000));
   const baseCode = `${firstName}${last4}`;
-  let orderCode = baseCode;
-  let suffix = 2;
-  while ((db.orders || []).some(o => String(o.orderCode || "").toUpperCase() === orderCode)) {
-    orderCode = `${baseCode}${suffix}`;
-    suffix++;
-  }
-  const order = {
-    orderCode: orderCode,
-    productId: orderItems[0].id,
-    productName: orderTitle,
-    items: orderItems,
-    amount: totalAmount,
-    discountAmount: discountAmount,
-    couponCode: appliedCouponCode || null,
-    userId: userId || null,
-    customerName: customerName || "Khách hàng",
-    customerPhone: customerPhone || "",
-    customerEmail: customerEmail || "",
-    deliveryMethod: deliveryMethod === "zalo" ? "zalo" : "download",
-    status: "PENDING", // PENDING hoặc PAID
-    createdAt: new Date().toISOString()
+
+  const existingCodes = new Set((db.orders || []).map(o => String(o.orderCode || "").toUpperCase()));
+  const nextOrderCode = () => {
+    let candidate = baseCode;
+    let suffix = 2;
+    while (existingCodes.has(candidate)) {
+      candidate = `${baseCode}${suffix}`;
+      suffix++;
+    }
+    existingCodes.add(candidate);
+    return candidate;
   };
+
+  // Phân bổ giảm giá cho từng sản phẩm khi tách đơn
+  const itemDiscounts = orderItems.map(() => 0);
+  if (discountAmount > 0 && orderItems.length > 0) {
+    if (couponProductId) {
+      const targetIdx = orderItems.findIndex(it => String(it.id) === couponProductId);
+      if (targetIdx >= 0) {
+        itemDiscounts[targetIdx] = Math.min(Number(orderItems[targetIdx].price) || 0, discountAmount);
+      }
+    } else if (originalTotal > 0) {
+      let remaining = discountAmount;
+      orderItems.forEach((it, idx) => {
+        if (idx === orderItems.length - 1) {
+          itemDiscounts[idx] = Math.min(Number(it.price) || 0, remaining);
+        } else {
+          const share = Math.min(Number(it.price) || 0, Math.round((discountAmount * (Number(it.price) || 0)) / originalTotal));
+          itemDiscounts[idx] = share;
+          remaining -= share;
+        }
+      });
+    }
+  }
+
+  const isMulti = orderItems.length > 1;
+  const nowIso = new Date().toISOString();
+  const createdOrders = orderItems.map((it, idx) => {
+    const code = nextOrderCode();
+    const itemPrice = Number(it.price) || 0;
+    const itemDisc = itemDiscounts[idx] || 0;
+    const itemFinal = Math.max(0, itemPrice - itemDisc);
+    return {
+      orderCode: code,
+      productId: it.id,
+      productName: it.name,
+      items: [it],
+      amount: isMulti ? itemFinal : totalAmount,
+      discountAmount: isMulti ? itemDisc : discountAmount,
+      couponCode: appliedCouponCode || null,
+      userId: userId || null,
+      customerName: customerName || "Khách hàng",
+      customerPhone: customerPhone || "",
+      customerEmail: customerEmail || "",
+      deliveryMethod: deliveryMethod === "zalo" ? "zalo" : "download",
+      status: "PENDING", // PENDING hoặc PAID
+      createdAt: nowIso
+    };
+  });
+
+  const mainOrder = createdOrders[0];
+  if (isMulti) {
+    createdOrders.forEach((o, idx) => {
+      o.bundleOrderCode = mainOrder.orderCode;
+      o.isBundleMain = idx === 0;
+    });
+  }
 
   // Nếu sau khi áp mã giảm giá tổng tiền = 0đ -> tự động duyệt PAID và mở file ngay lập tức!
   if (totalAmount <= 0) {
-    completeOrderPaid(order, db);
-    db.orders.unshift(order);
+    createdOrders.forEach(o => completeOrderPaid(o, db));
+    [...createdOrders].reverse().forEach(o => db.orders.unshift(o));
     writeDb(db);
     return res.json({
       success: true,
       isPaid: true,
-      orderCode: order.orderCode,
+      orderCode: mainOrder.orderCode,
       amount: 0,
-      productName: order.productName
+      productName: orderTitle,
+      splitOrderCodes: createdOrders.map(o => o.orderCode)
     });
   }
 
-  db.orders.unshift(order);
+  [...createdOrders].reverse().forEach(o => db.orders.unshift(o));
   writeDb(db);
 
   // Tạo link mã VietQR Động chuẩn Napas (Tự động điền Số tiền + Nội dung chuyển khoản khi khách quét mã)
@@ -685,7 +746,7 @@ app.post("/api/public/create-order", (req, res) => {
 
   const accNumber = db.paymentSettings.accountNumber || "0329778016";
   const accName = encodeURIComponent(db.paymentSettings.accountHolder || "TO DUY KHANH");
-  const transferContent = `${db.paymentSettings.transferSyntax || "LISPCAD"} ${order.orderCode}`;
+  const transferContent = `${db.paymentSettings.transferSyntax || "LISPCAD"} ${mainOrder.orderCode}`;
   const encodedContent = encodeURIComponent(transferContent);
 
   // Chuẩn VietQR động của Napas
@@ -697,9 +758,10 @@ app.post("/api/public/create-order", (req, res) => {
 
   res.json({
     success: true,
-    orderCode: order.orderCode,
-    amount: order.amount,
-    productName: order.productName,
+    orderCode: mainOrder.orderCode,
+    amount: totalAmount,
+    productName: orderTitle,
+    splitOrderCodes: createdOrders.map(o => o.orderCode),
     qrUrl: qrUrl,
     bankName: db.paymentSettings.bankName || "MBBank",
     accountNumber: accNumber,
@@ -721,6 +783,13 @@ app.post("/api/public/confirm-payment", (req, res) => {
   // Bảo vệ an toàn: Giữ trạng thái đang chờ, chỉ đổi sang PAID khi Webhook ngân hàng báo có tiền hoặc Admin duyệt
   if (order.status !== "PAID") {
     order.status = "PENDING_CONFIRMATION";
+    if (order.bundleOrderCode) {
+      db.orders.forEach(o => {
+        if (o.bundleOrderCode === order.bundleOrderCode && o.status !== "PAID") {
+          o.status = "PENDING_CONFIRMATION";
+        }
+      });
+    }
     writeDb(db);
   }
 
@@ -742,7 +811,7 @@ app.post("/api/webhook/bank", (req, res) => {
     // Tìm đơn hàng có mã trùng trong nội dung chuyển khoản
     const order = db.orders.find(o => searchStr.includes(o.orderCode.toUpperCase()));
     if (order) {
-      completeOrderPaid(order, db);
+      approveOrderAndBundle(order, db);
       writeDb(db);
       console.log(`[Webhook] Tự động duyệt thành công đơn hàng: #${order.orderCode} - ${order.productName}`);
       return res.json({ success: true, message: `Đã duyệt đơn #${order.orderCode}` });
@@ -787,17 +856,39 @@ app.get("/api/public/check-order/:orderCode", (req, res) => {
     }
   }
 
-  let downloadFiles = [];
-  if (isPaid) {
-    const prod = allItems.find(p => p.id === order.productId);
+  const getFilesForOrder = (o) => {
+    if (o.status !== "PAID") return [];
+    const prod = allItems.find(p => p.id === o.productId);
     if (prod && Array.isArray(prod.files) && prod.files.length > 0) {
-      downloadFiles = prod.files.map((f, idx) => ({
+      return prod.files.map((f, idx) => ({
         name: f.name || `File ${idx + 1}`,
-        url: `/download/${order.orderCode}?fileIndex=${idx}`
+        url: `/download/${o.orderCode}?fileIndex=${idx}`
       }));
-    } else if (prod) {
-      downloadFiles = [{ name: prod.name || prod.title || order.productName, url: `/download/${order.orderCode}` }];
     }
+    if (prod) {
+      return [{ name: prod.name || prod.title || o.productName, url: `/download/${o.orderCode}` }];
+    }
+    return [{ name: o.productName || "Tải file", url: `/download/${o.orderCode}` }];
+  };
+
+  const downloadFiles = getFilesForOrder(order);
+
+  let bundleOrders = [];
+  if (order.bundleOrderCode) {
+    bundleOrders = (db.orders || [])
+      .filter(o => o.bundleOrderCode === order.bundleOrderCode)
+      .map(o => {
+        const prod = allItems.find(x => x.id === o.productId);
+        return {
+          orderCode: o.orderCode,
+          productName: o.productName,
+          amount: o.amount,
+          isPaid: o.status === "PAID",
+          requireLicense: !!(prod && prod.requireLicense === true),
+          downloadUrl: o.status === "PAID" ? `/download/${o.orderCode}` : null,
+          downloadFiles: getFilesForOrder(o)
+        };
+      });
   }
 
   res.json({
@@ -812,6 +903,7 @@ app.get("/api/public/check-order/:orderCode", (req, res) => {
     requireLicense: requireLicense,
     downloadUrl: isPaid ? `/download/${order.orderCode}` : null,
     downloadFiles,
+    bundleOrders: bundleOrders.length > 1 ? bundleOrders : [],
     adminZalo: (db.paymentSettings && db.paymentSettings.zaloLink) || "https://zalo.me/0329778016"
   });
 });
@@ -1717,7 +1809,7 @@ app.post("/api/admin/order/approve", requireAdmin, (req, res) => {
     return res.status(404).json({ error: "Không tìm thấy đơn hàng" });
   }
 
-  completeOrderPaid(order, db);
+  approveOrderAndBundle(order, db);
   writeDb(db);
   res.json({ success: true, message: "Đã duyệt đơn hàng thành công!" });
 });
