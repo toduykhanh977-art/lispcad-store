@@ -95,7 +95,7 @@
             </button>
           </div>
           <p id="auto-download-note" style="font-size: 0.85rem; color: #4ade80;">
-            ⚡ Hệ thống đã tự động mở tải file về máy bạn. Nếu chưa thấy tải, hãy bấm nút màu xanh ở trên!
+            👇 Hãy copy Mã kích hoạt ở trên, rồi bấm nút màu xanh để tải file về máy!
           </p>
           <div style="margin-top: 10px; padding-top: 10px; border-top: 1px dashed #334155;">
             <button type="button" id="btn-request-shop-zalo" onclick="requestShopZaloDelivery()" style="background: transparent; color: #94a3b8; border: 1px solid #475569; border-radius: 8px; padding: 6px 14px; font-size: 0.8rem; cursor: pointer;">
@@ -347,13 +347,8 @@
           const prefillText = encodeURIComponent(`Chào shop Tin Học Click, tôi vừa thanh toán thành công đơn hàng #${code} (${data.productName}). SĐT của tôi: ${phone}. Gửi link tải qua Zalo giúp tôi nhé!`);
           zaloChatBtn.href = `https://zalo.me/${adminPhone}?text=${prefillText}`;
 
-          // Luôn hiển thị nút tải & tự động kích hoạt tải sau 1.5 giây (nếu là đơn lẻ)
+          // Hiển thị nút tải để khách chủ động bấm (tránh tự động tải đúp nhiều lần trên cùng 1 máy)
           switchDeliveryMode('download');
-          if (!isBundle) {
-            setTimeout(() => {
-              window.location.href = `/download/${code}`;
-            }, 1500);
-          }
         } else if (data.status === 'PENDING_CONFIRMATION' || data.status === 'PENDING') {
           pendingState.style.display = 'block';
           document.getElementById('pending-order-code').innerText = '#' + code;
