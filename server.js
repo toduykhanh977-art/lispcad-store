@@ -456,12 +456,20 @@ app.get("/api/fonts", (req, res) => {
     return res.json({ ok: true, totalKeys: Object.keys(fontIndex).length });
   }
 
-  const keyExact = rawName.toLowerCase();
+  // Cắt bỏ đường dẫn Windows/POSIX nếu bản vẽ lưu full path (vd: C:\Program Files (x86)\TDT Solution 7.1\Vnromanc.shx)
+  const cleanName = path.win32.basename(rawName.replace(/\//g, "\\")).trim();
+  const keyExact = cleanName.toLowerCase();
   const keyBase = keyExact.replace(/\.(shx|ttf|ttc|otf)$/i, "");
-  const relPath = fontIndex[keyExact] || fontIndex[keyBase];
+  const altExact = keyExact.startsWith(".") ? keyExact.slice(1) : "." + keyExact;
+  const altBase = keyBase.startsWith(".") ? keyBase.slice(1) : "." + keyBase;
+  const relPath =
+    fontIndex[keyExact] ||
+    fontIndex[keyBase] ||
+    fontIndex[altExact] ||
+    fontIndex[altBase];
 
   if (!relPath) {
-    return res.status(404).send("Font not found: " + rawName);
+    return res.status(404).send("Font not found: " + cleanName);
   }
 
   const cdnUrl = "https://raw.githubusercontent.com/toduykhanh977-art/autocad-fonts-cloud/main/" +
