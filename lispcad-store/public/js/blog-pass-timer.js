@@ -66,6 +66,7 @@
           </div>
         </div>
       </div>
+      <div id="thc-related-lisp-section" style="margin-top: 28px;"></div>
     `;
 
     const startBtn = document.getElementById('thc-start-pass-btn');
@@ -160,6 +161,56 @@
         }, 2000);
       });
     });
+
+    loadRelatedLispCards();
+  }
+
+  async function loadRelatedLispCards() {
+    const wrap = document.getElementById('thc-related-lisp-section');
+    if (!wrap) return;
+    try {
+      const res = await fetch('/api/public/store?t=' + Date.now());
+      const data = await res.json();
+      const prods = (data && Array.isArray(data.products) ? data.products : [])
+        .filter(p => p && p.isActive !== false && p.id !== 'prod_course_2d' && p.category !== 'Khóa học')
+        .slice(0, 4);
+      if (prods.length === 0) return;
+
+      wrap.innerHTML = `
+        <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 20px; box-shadow: 0 2px 10px rgba(15,23,42,0.04);">
+          <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 14px;">
+            <span style="display:inline-block;width:4px;height:20px;background:#0284c7;border-radius:4px;"></span>
+            <h3 style="margin: 0; font-size: 1.08rem; color: #0f172a;">⚡ Tiện Ích LispCAD Hỗ Trợ Nhanh (Bấm vào biểu tượng để xem chi tiết)</h3>
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px;">
+            ${prods.map(p => {
+              const img = p.imageUrl || (Array.isArray(p.images) && p.images[0]) || '';
+              const desc = (p.description || '').replace(/<[^>]+>/g, '').trim();
+              const shortDesc = desc.length > 95 ? desc.slice(0, 95) + '...' : desc;
+              return `
+                <a href="/?lisp=${encodeURIComponent(p.id)}" style="text-decoration: none; color: inherit; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; transition: transform 0.15s, border-color 0.15s;" onmouseover="this.style.transform='translateY(-2px)';this.style.borderColor='#0284c7';" onmouseout="this.style.transform='none';this.style.borderColor='#e2e8f0';">
+                  <div style="position: relative; height: 118px; background: #0f172a; overflow: hidden;">
+                    ${img ? `<img src="${img}" alt="${p.name}" style="width: 100%; height: 100%; object-fit: cover; display: block;">` : ''}
+                    <div style="position: absolute; right: 8px; bottom: 8px; background: #0284c7; color: #fff; border-radius: 8px; padding: 4px 8px; font-size: 0.72rem; font-weight: 900; line-height: 1.1; text-align: center; box-shadow: 0 2px 6px rgba(0,0,0,0.35);">
+                      L<br><span style="font-size: 0.62rem;">LISP</span>
+                    </div>
+                  </div>
+                  <div style="padding: 12px; flex: 1; display: flex; flex-direction: column; justify-content: space-between;">
+                    <div>
+                      <div style="font-weight: 800; font-size: 0.88rem; color: #0f172a; line-height: 1.35; margin-bottom: 6px; text-transform: uppercase;">${p.name}</div>
+                      <div style="font-size: 0.8rem; color: #64748b; line-height: 1.4;">${shortDesc}</div>
+                    </div>
+                    <div style="margin-top: 10px; font-size: 0.8rem; font-weight: 700; color: #0284c7;">
+                      👁️ Xem chi tiết &rarr;
+                    </div>
+                  </div>
+                </a>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    } catch (_) {}
   }
 
   window.initThcUnlockWidget = renderUnlockWidget;
