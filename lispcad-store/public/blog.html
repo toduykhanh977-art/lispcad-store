@@ -262,7 +262,7 @@
             </article>
           `;
         }).join('');
-        grid.insertAdjacentHTML('afterbegin', dynamicHtml);
+        grid.innerHTML = dynamicHtml;
       } catch (_) {}
     })();
   </script>

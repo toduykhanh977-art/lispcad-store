@@ -517,8 +517,27 @@ function getDefaultLibraryPost() {
 
 function ensureBlogPosts(db) {
   if (!Array.isArray(db.blogPosts)) db.blogPosts = [];
-  if (db.blogPosts.length === 0) {
-    db.blogPosts.push(getDefaultLibraryPost());
+  if (!db.blogSeeded13) {
+    if (!db.blogPosts.some(p => p.slug === "share-thu-vien-cad-kien-truc-noi-that-1800-block")) {
+      db.blogPosts.unshift(getDefaultLibraryPost());
+    }
+    const seedPath = path.join(__dirname, "data", "default-blog-posts.json");
+    if (fs.existsSync(seedPath)) {
+      try {
+        const seedPosts = JSON.parse(fs.readFileSync(seedPath, "utf8"));
+        if (Array.isArray(seedPosts)) {
+          for (const sp of seedPosts) {
+            if (!db.blogPosts.some(p => p.slug === sp.slug)) {
+              db.blogPosts.push(sp);
+            }
+          }
+        }
+      } catch (e) {
+        console.error("Lỗi đọc default-blog-posts.json:", e.message);
+      }
+    }
+    db.blogSeeded13 = true;
+    writeDb(db);
   }
   return db.blogPosts;
 }
