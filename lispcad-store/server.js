@@ -477,6 +477,13 @@ app.get("/api/fonts", (req, res) => {
   return res.redirect(302, cdnUrl);
 });
 
+// Lấy mật khẩu mở khóa tài liệu miễn phí sau khi đếm ngược 30s trên Blog
+app.get("/api/public/blog-pass", (req, res) => {
+  const db = readDb();
+  const pass = (db.paymentSettings && db.paymentSettings.freeDocPass) || "THC2026";
+  return res.json({ ok: true, pass });
+});
+
 // Lấy thông tin cửa hàng & danh sách LispCAD đang bán
 app.get("/api/public/store", (req, res) => {
   const db = readDb();
