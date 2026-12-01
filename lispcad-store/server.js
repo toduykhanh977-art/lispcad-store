@@ -540,6 +540,22 @@ function ensureBlogPosts(db) {
     db.blogSeeded13 = true;
     writeDb(db);
   }
+  if (!db.blogSeeded116) {
+    const seedPath = path.join(__dirname, "data", "default-blog-posts.json");
+    if (fs.existsSync(seedPath)) {
+      try {
+        const seedPosts = JSON.parse(fs.readFileSync(seedPath, "utf8"));
+        const p116 = Array.isArray(seedPosts) ? seedPosts.find(p => p.slug === "tong-hop-116-lisp-autocad-mien-phi-by-to-duy-khanh") : null;
+        if (p116 && !db.blogPosts.some(p => p.slug === p116.slug)) {
+          db.blogPosts.unshift(p116);
+        }
+      } catch (e) {
+        console.error("Lỗi seed bài 116 Lisp:", e.message);
+      }
+    }
+    db.blogSeeded116 = true;
+    writeDb(db);
+  }
   return db.blogPosts;
 }
 
