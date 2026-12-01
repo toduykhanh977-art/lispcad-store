@@ -103,7 +103,7 @@
           <span class="post-tag">${p.tag}</span>
           <h1>${p.title}</h1>
           <div class="article-meta">
-            Cập nhật: ${p.date || ''} &bull; ${p.readTime || '5 phút đọc'} &bull; Tác giả: Kỹ thuật AutoCAD Tin Học Click
+            Cập nhật: ${p.date || ''} &bull; ${p.readTime || '5 phút đọc'} &bull; 📥 <span id="post-download-count">${Number(p.downloadCount || 0).toLocaleString()}</span> lượt tải &bull; Tác giả: Kỹ thuật AutoCAD Tin Học Click
           </div>
           ${imgsHtml}
           ${bodyHtml}

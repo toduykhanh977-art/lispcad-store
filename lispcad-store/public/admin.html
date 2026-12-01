@@ -716,6 +716,10 @@
                 <label for="blog-unlock-pass">🔑 Mật mã riêng cho bài này (tùy chọn)</label>
                 <input type="text" id="blog-unlock-pass" placeholder="Để trống = dùng mật mã chung (T8cK3wH9nQ5x)">
               </div>
+              <div class="form-group" style="margin: 0;">
+                <label for="blog-download-count">📥 Số lượt tải về</label>
+                <input type="number" id="blog-download-count" min="0" value="0" placeholder="VD: 120">
+              </div>
             </div>
 
             <div class="form-group" style="margin-top: 12px;">
@@ -3009,7 +3013,7 @@
           <tr>
             <td>
               <div style="font-weight:700;color:#0f172a;">${p.title}</div>
-              <div style="font-size:0.78rem;color:#64748b;">${p.tag || 'Kiến thức AutoCAD'} &bull; ${(p.images || []).length} ảnh &bull; ${p.date || ''}</div>
+              <div style="font-size:0.78rem;color:#64748b;">${p.tag || 'Kiến thức AutoCAD'} &bull; ${(p.images || []).length} ảnh &bull; 📥 <strong>${Number(p.downloadCount || 0).toLocaleString()}</strong> lượt tải &bull; ${p.date || ''}</div>
             </td>
             <td>${modeBadge}</td>
             <td>${statusBadge}</td>
@@ -3049,6 +3053,7 @@
       document.getElementById('blog-desc').value = '';
       document.getElementById('blog-download-url').value = '';
       document.getElementById('blog-unlock-pass').value = '';
+      document.getElementById('blog-download-count').value = '0';
       document.getElementById('blog-image-files').value = '';
       document.getElementById('blog-image-urls').value = '';
       document.getElementById('blog-content').value = '';
@@ -3068,6 +3073,7 @@
       document.getElementById('blog-desc').value = post.desc || '';
       document.getElementById('blog-download-url').value = post.downloadUrl || '';
       document.getElementById('blog-unlock-pass').value = post.unlockPass || '';
+      document.getElementById('blog-download-count').value = post.downloadCount || 0;
       document.getElementById('blog-image-files').value = '';
       document.getElementById('blog-image-urls').value = '';
       document.getElementById('blog-content').value = post.content || '';
@@ -3087,6 +3093,7 @@
       fd.append('desc', document.getElementById('blog-desc').value);
       fd.append('downloadUrl', document.getElementById('blog-download-url').value);
       fd.append('unlockPass', document.getElementById('blog-unlock-pass').value);
+      fd.append('downloadCount', document.getElementById('blog-download-count').value);
       fd.append('imageUrls', document.getElementById('blog-image-urls').value);
       fd.append('content', document.getElementById('blog-content').value);
       fd.append('existingImages', JSON.stringify(currentBlogExistingImages));

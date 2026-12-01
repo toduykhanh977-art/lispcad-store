@@ -247,6 +247,7 @@
         const dynamicHtml = data.posts.map(p => {
           const thumb = (p.images && p.images[0]) ? `<a href="/post.html?slug=${encodeURIComponent(p.slug)}"><img src="${p.images[0]}" alt="${p.title}" class="post-thumb"></a>` : '';
           const badge = p.hasDownloadLink ? '📥 Tải file 30s' : '🔑 Lấy pass 30s';
+          const dlCount = Number(p.downloadCount || 0).toLocaleString();
           return `
             <article class="post-card">
               <div>
@@ -256,7 +257,7 @@
                 <p>${p.desc || ''}</p>
               </div>
               <div style="display: flex; justify-content: space-between; align-items: center; padding-top: 10px; border-top: 1px solid #f1f5f9;">
-                <span style="font-size: 0.8rem; color: #64748b;">${badge}</span>
+                <span style="font-size: 0.78rem; color: #64748b;">${badge} &bull; ${dlCount} lượt</span>
                 <a href="/post.html?slug=${encodeURIComponent(p.slug)}" class="post-read-btn">Đọc chi tiết &rarr;</a>
               </div>
             </article>

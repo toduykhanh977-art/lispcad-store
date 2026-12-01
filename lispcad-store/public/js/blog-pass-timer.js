@@ -20,7 +20,8 @@
       : '🔑 Bấm Vào Đây Để Lấy Mã Mở Khóa';
 
     host.innerHTML = `
-      <div style="margin-top: 32px; background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); color: #f8fafc; border: 1px solid #334155; border-radius: 14px; padding: 24px 20px; text-align: center; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);">
+      <div id="thc-related-lisp-section" style="margin-top: 28px;"></div>
+      <div style="margin-top: 24px; background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); color: #f8fafc; border: 1px solid #334155; border-radius: 14px; padding: 24px 20px; text-align: center; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);">
         <div style="font-size: 1.15rem; font-weight: 800; color: #38bdf8; margin-bottom: 6px;">
           ${titleText}
         </div>
@@ -66,7 +67,6 @@
           </div>
         </div>
       </div>
-      <div id="thc-related-lisp-section" style="margin-top: 28px;"></div>
     `;
 
     const startBtn = document.getElementById('thc-start-pass-btn');
@@ -113,10 +113,22 @@
         if (data && data.mode === 'download' && data.downloadUrl) {
           dlModeBox.style.display = 'block';
           dlLinkBtn.href = data.downloadUrl;
-          return;
+        } else {
+          passModeBox.style.display = 'block';
+          passValEl.textContent = (data && data.pass) ? data.pass : 'T8cK3wH9nQ5x';
         }
-        passModeBox.style.display = 'block';
-        passValEl.textContent = (data && data.pass) ? data.pass : 'T8cK3wH9nQ5x';
+        if (slug) {
+          fetch('/api/public/blog-download-hit', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ slug })
+          }).then(r => r.json()).then(hit => {
+            const cntEl = document.getElementById('post-download-count');
+            if (cntEl && hit && hit.downloadCount !== undefined) {
+              cntEl.textContent = Number(hit.downloadCount).toLocaleString();
+            }
+          }).catch(() => {});
+        }
       } catch (_) {
         passModeBox.style.display = 'block';
         passValEl.textContent = 'T8cK3wH9nQ5x';
@@ -172,8 +184,7 @@
       const res = await fetch('/api/public/store?t=' + Date.now());
       const data = await res.json();
       const prods = (data && Array.isArray(data.products) ? data.products : [])
-        .filter(p => p && p.isActive !== false && p.id !== 'prod_course_2d' && p.category !== 'Khóa học')
-        .slice(0, 4);
+        .filter(p => p && p.isActive !== false && p.id !== 'prod_course_2d' && p.category !== 'Khóa học');
       if (prods.length === 0) return;
 
       wrap.innerHTML = `

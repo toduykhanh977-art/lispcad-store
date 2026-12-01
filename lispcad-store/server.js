@@ -508,6 +508,7 @@ function getDefaultLibraryPost() {
 </ol>`,
     downloadUrl: "",
     unlockPass: "",
+    downloadCount: 0,
     date: "01/12/2026",
     readTime: "4 phút đọc",
     isActive: true,
@@ -554,6 +555,7 @@ app.get("/api/public/blog-posts", (req, res) => {
       desc: p.desc || "",
       images: Array.isArray(p.images) ? p.images : (p.image ? [p.image] : []),
       hasDownloadLink: Boolean((p.downloadUrl || "").trim()),
+      downloadCount: Number(p.downloadCount) || 0,
       date: p.date || "01/12/2026",
       readTime: p.readTime || "4 phút đọc"
     }));
@@ -576,6 +578,7 @@ app.get("/api/public/blog-post/:slug", (req, res) => {
       content: post.content || "",
       images: Array.isArray(post.images) ? post.images : (post.image ? [post.image] : []),
       hasDownloadLink: Boolean((post.downloadUrl || "").trim()),
+      downloadCount: Number(post.downloadCount) || 0,
       date: post.date || "01/12/2026",
       readTime: post.readTime || "4 phút đọc"
     }
@@ -598,6 +601,21 @@ app.get("/api/public/blog-pass", (req, res) => {
     }
   }
   return res.json({ ok: true, mode: "password", pass: defaultPass });
+});
+
+// Tăng lượt tải / mở khóa tài liệu của bài viết Blog
+app.post("/api/public/blog-download-hit", (req, res) => {
+  const slug = String((req.body && req.body.slug) || "").trim();
+  if (!slug) return res.json({ ok: true });
+  const db = readDb();
+  const posts = ensureBlogPosts(db);
+  const post = posts.find(p => p.slug === slug || p.id === slug);
+  if (post) {
+    post.downloadCount = (Number(post.downloadCount) || 0) + 1;
+    writeDb(db);
+    return res.json({ ok: true, downloadCount: post.downloadCount });
+  }
+  return res.json({ ok: true });
 });
 
 // Lấy thông tin cửa hàng & danh sách LispCAD đang bán
@@ -1985,7 +2003,7 @@ app.post("/api/admin/blog-post", requireAdmin, upload.fields([
 ]), (req, res) => {
   const db = readDb();
   const posts = ensureBlogPosts(db);
-  const { id, title, tag, desc, content, downloadUrl, unlockPass, readTime, isActive, existingImages, imageUrls } = req.body;
+  const { id, title, tag, desc, content, downloadUrl, unlockPass, downloadCount, readTime, isActive, existingImages, imageUrls } = req.body;
 
   let post = posts.find(p => p.id === id);
   const isNew = !post;
@@ -2002,6 +2020,11 @@ app.post("/api/admin/blog-post", requireAdmin, upload.fields([
   post.content = content || "";
   post.downloadUrl = (downloadUrl || "").trim();
   post.unlockPass = (unlockPass || "").trim();
+  if (downloadCount !== undefined && downloadCount !== "") {
+    post.downloadCount = Math.max(0, parseInt(downloadCount, 10) || 0);
+  } else if (post.downloadCount === undefined) {
+    post.downloadCount = 0;
+  }
   post.readTime = (readTime || "5 phút đọc").trim();
   post.isActive = isActive !== "false" && isActive !== false;
   if (!post.date) {
