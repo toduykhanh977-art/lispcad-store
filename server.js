@@ -480,7 +480,7 @@ app.get("/api/fonts", (req, res) => {
 // Lấy mật khẩu mở khóa tài liệu miễn phí sau khi đếm ngược 30s trên Blog
 app.get("/api/public/blog-pass", (req, res) => {
   const db = readDb();
-  const pass = (db.paymentSettings && db.paymentSettings.freeDocPass) || "THC2026";
+  const pass = (db.paymentSettings && db.paymentSettings.freeDocPass) || "T8cK3wH9nQ5x";
   return res.json({ ok: true, pass });
 });
 

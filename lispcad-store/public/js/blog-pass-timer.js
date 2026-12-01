@@ -79,9 +79,9 @@
     try {
       const res = await fetch('/api/public/blog-pass');
       const data = await res.json();
-      passValEl.textContent = (data && data.pass) ? data.pass : 'THC2026';
+      passValEl.textContent = (data && data.pass) ? data.pass : 'T8cK3wH9nQ5x';
     } catch (_) {
-      passValEl.textContent = 'THC2026';
+      passValEl.textContent = 'T8cK3wH9nQ5x';
     }
   }
 
