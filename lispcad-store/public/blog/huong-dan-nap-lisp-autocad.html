@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hướng dẫn nạp Lisp vào AutoCAD (APPLOAD & Startup Suite) không bị lỗi | AutoCAD Tin Học Click</title>
+  <meta name="description" content="Cách load file .LSP, .FAS, .VLX vào AutoCAD 2007–2027 chỉ 1 lần dùng mãi mãi qua Startup Suite, kèm cách xử lý lỗi LOAD failed và bảo mật Trusted Locations.">
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4552616057910500" crossorigin="anonymous"></script>
+  
+  <style>
+    body { margin: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background: #f8fafc; color: #1e293b; line-height: 1.75; }
+    .blog-nav { background: #ffffff; border-bottom: 1px solid #e2e8f0; padding: 12px 20px; position: sticky; top: 0; z-index: 50; }
+    .blog-nav-inner { max-width: 1100px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+    .blog-brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: #0f172a; font-weight: 800; font-size: 1.05rem; }
+    .blog-brand-badge { width: 32px; height: 32px; border-radius: 8px; background: #0284c7; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 900; }
+    .blog-menu { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; }
+    .blog-menu a { text-decoration: none; color: #334155; font-weight: 600; font-size: 0.92rem; padding: 6px 10px; border-radius: 6px; }
+    .blog-menu a:hover, .blog-menu a.active { background: #e0f2fe; color: #0369a1; }
+    .container { max-width: 920px; margin: 28px auto; padding: 0 18px; }
+    .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 18px; margin-top: 22px; }
+    .post-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 2px 8px rgba(15,23,42,0.04); transition: transform 0.15s; }
+    .post-card:hover { transform: translateY(-2px); border-color: #7dd3fc; }
+    .post-tag { display: inline-block; background: #e0f2fe; color: #0369a1; font-size: 0.76rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; margin-bottom: 10px; }
+    .post-card h2 { font-size: 1.08rem; margin: 0 0 8px 0; color: #0f172a; line-height: 1.4; }
+    .post-card p { font-size: 0.9rem; color: #475569; margin: 0 0 14px 0; }
+    .post-read-btn { text-decoration: none; color: #0284c7; font-weight: 700; font-size: 0.9rem; }
+    .article-box { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 30px 28px; box-shadow: 0 4px 16px rgba(15,23,42,0.04); }
+    .breadcrumb { font-size: 0.85rem; color: #64748b; margin-bottom: 14px; }
+    .breadcrumb a { color: #0284c7; text-decoration: none; }
+    .article-box h1 { font-size: 1.75rem; color: #0f172a; line-height: 1.3; margin: 0 0 10px 0; }
+    .article-meta { font-size: 0.85rem; color: #64748b; margin-bottom: 22px; padding-bottom: 14px; border-bottom: 1px solid #e2e8f0; }
+    .article-box h2 { font-size: 1.28rem; color: #0369a1; margin: 26px 0 10px 0; }
+    .article-box h3 { font-size: 1.06rem; color: #0f172a; margin: 18px 0 8px 0; }
+    .article-box ul, .article-box ol { padding-left: 22px; }
+    .article-box li { margin-bottom: 6px; }
+    .tip-box { background: #f0f9ff; border-left: 4px solid #0284c7; padding: 14px 16px; border-radius: 0 8px 8px 0; margin: 18px 0; font-size: 0.94rem; }
+    .warn-box { background: #fffbeb; border-left: 4px solid #d97706; padding: 14px 16px; border-radius: 0 8px 8px 0; margin: 18px 0; font-size: 0.94rem; }
+    table.cmd-table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 0.92rem; }
+    table.cmd-table th, table.cmd-table td { border: 1px solid #cbd5e1; padding: 9px 12px; text-align: left; }
+    table.cmd-table th { background: #f1f5f9; color: #0f172a; }
+    code { background: #f1f5f9; color: #0f172a; padding: 2px 6px; border-radius: 4px; font-family: Consolas, monospace; font-size: 0.9em; }
+    .related-box { margin-top: 30px; padding-top: 20px; border-top: 1px solid #e2e8f0; }
+    .blog-footer { background: #0f172a; color: #cbd5e1; padding: 26px 20px; margin-top: 48px; text-align: center; font-size: 0.88rem; }
+    .blog-footer a { color: #38bdf8; text-decoration: none; margin: 0 10px; }
+    @media (max-width: 640px) { .article-box { padding: 20px 16px; } .article-box h1 { font-size: 1.4rem; } }
+  </style>
+
+</head>
+<body>
+  
+  <header class="blog-nav">
+    <div class="blog-nav-inner">
+      <a href="/" class="blog-brand">
+        <div class="blog-brand-badge">A</div>
+        <span>AutoCAD Tin Học Click</span>
+      </a>
+      <nav class="blog-menu">
+        <a href="/">🏠 Trang chủ</a>
+        <a href="/course.html">🎓 Khóa học</a>
+        <a href="/learn.html">📘 Học AutoCAD</a>
+        <a href="/blog.html" class="active">📚 Kiến thức AutoCAD</a>
+        <a href="/about.html">ℹ️ Giới thiệu</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <article class="article-box">
+      <div class="breadcrumb">
+        <a href="/">Trang chủ</a> &rsaquo; <a href="/blog.html">Kiến thức AutoCAD</a> &rsaquo; <span>LispCAD & Tự động hóa</span>
+      </div>
+      <span class="post-tag">LispCAD & Tự động hóa</span>
+      <h1>Hướng dẫn nạp Lisp vào AutoCAD (APPLOAD & Startup Suite) không bị lỗi</h1>
+      <div class="article-meta">
+        Cập nhật: 01/12/2026 &bull; 5 phút đọc &bull; Tác giả: Kỹ thuật AutoCAD Tin Học Click
+      </div>
+      
+      <p>AutoLISP là công cụ tuyệt vời giúp người dùng AutoCAD rút ngắn 70–80% thời gian thao tác lặp đi lặp lại như tính diện tích, đánh số thứ tự, in hàng loạt hoặc vẽ kết cấu. Tuy nhiên, nhiều người mới dùng vẫn hay gặp cảnh mỗi lần tắt AutoCAD mở lại là mất lệnh Lisp, hoặc gặp thông báo lỗi khi nạp file.</p>
+
+      <h2>1. Cách nạp Lisp nhanh bằng lệnh APPLOAD</h2>
+      <ol>
+        <li>Mở phần mềm AutoCAD và mở một bản vẽ bất kỳ.</li>
+        <li>Tại dòng lệnh Command, gõ <code>APPLOAD</code> (hoặc viết tắt <code>AP</code>) rồi nhấn <strong>Enter</strong>.</li>
+        <li>Tìm đến thư mục chứa file Lisp (<code>.lsp</code>, <code>.fas</code> hoặc <code>.vlx</code>), chọn file và bấm nút <strong>Load</strong>.</li>
+        <li>Khi thấy dòng thông báo <code>... successfully loaded</code> ở góc dưới cửa sổ là bạn đã nạp thành công.</li>
+      </ol>
+
+      <h2>2. Cách cài Lisp tự động nạp mỗi lần mở AutoCAD (Startup Suite)</h2>
+      <p>Nếu chỉ bấm nút Load thông thường, Lisp sẽ mất hiệu lực khi bạn tắt AutoCAD. Để nạp 1 lần dùng mãi mãi:</p>
+      <ol>
+        <li>Trong cửa sổ <code>APPLOAD</code>, nhìn xuống góc dưới bên phải có mục <strong>Startup Suite</strong> (biểu tượng hình chiếc cặp).</li>
+        <li>Bấm nút <strong>Contents...</strong> → bấm <strong>Add...</strong> → chọn file Lisp của bạn → bấm <strong>Close</strong>.</li>
+        <li>Từ những lần mở AutoCAD tiếp theo, mọi lệnh Lisp sẽ tự động sẵn sàng ngay lập tức.</li>
+      </ol>
+
+      <h2>3. Xử lý 3 lỗi phổ biến khi nạp Lisp trong AutoCAD</h2>
+      <table class="cmd-table">
+        <thead>
+          <tr><th>Hiện tượng / Thông báo lỗi</th><th>Nguyên nhân</th><th>Cách khắc phục</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>LOAD failed</code> hoặc không đọc được file</td>
+            <td>Đường dẫn thư mục hoặc tên file Lisp có dấu tiếng Việt (VD: <code>D:\Bản vẽ\Lisp\</code>)</td>
+            <td>Chuyển file Lisp vào thư mục không dấu tiếng Việt, viết liền (VD: <code>D:\LispCAD\</code>) rồi nạp lại.</td>
+          </tr>
+          <tr>
+            <td>Hiện hộp thoại <code>Security - Unsigned Executable File</code></td>
+            <td>Tính năng bảo mật <code>SECURELOAD</code> trên AutoCAD 2014–2027 cảnh báo thư mục chưa tin cậy</td>
+            <td>Bấm <strong>Always Load</strong>, hoặc thêm thư mục chứa Lisp vào <code>Options → Files → Trusted Locations</code>.</td>
+          </tr>
+          <tr>
+            <td>File <code>.FAS</code> báo lỗi phiên bản trên AutoCAD đời cũ</td>
+            <td>File biên dịch ở chuẩn mới (FAS5 trên AutoCAD 2021+) không chạy trên AutoCAD 2007–2020</td>
+            <td>Dùng bản <code>.LSP</code> chuẩn hoặc bản biên dịch FAS4 tương thích đa phiên bản.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="tip-box">
+        <strong>Mẹo hay:</strong> Hãy tạo một thư mục cố định ở ổ D (ví dụ <code>D:\ThuVienLisp\</code>) để lưu toàn bộ Lisp đang dùng. Khi cài lại Windows hoặc nâng cấp đời AutoCAD mới, bạn chỉ cần add lại thư mục này vào Startup Suite mà không sợ bị xóa nhầm như để ở Desktop hay Downloads.
+      </div>
+    
+      <div class="related-box">
+        <h3>📖 Bài viết liên quan bạn nên xem</h3>
+        <ul>
+          <li><a href="/blog/sua-loi-font-autocad.html" style="color: #0284c7; text-decoration: none; font-weight: 600;">Cách sửa lỗi font chữ AutoCAD (TCVN3, VNI, Unicode) triệt để từ A–Z</a></li>
+          <li><a href="/blog/in-hang-loat-autocad-sang-pdf.html" style="color: #0284c7; text-decoration: none; font-weight: 600;">Cách in hàng loạt nhiều bản vẽ AutoCAD sang PDF nhanh, chuẩn khung tên</a></li>
+          <li><a href="/blog/lenh-tat-autocad-xay-dung.html" style="color: #0284c7; text-decoration: none; font-weight: 600;">Tổng hợp 35+ lệnh tắt AutoCAD hay dùng nhất cho kỹ sư Xây dựng & Kiến trúc</a></li>
+        </ul>
+      </div>
+    </article>
+  </main>
+  
+  <footer class="blog-footer">
+    <div style="font-weight: 700; color: #fff; margin-bottom: 8px;">AutoCAD Tin Học Click (tinhocclick.com)</div>
+    <div style="margin-bottom: 8px;">
+      <a href="/">Trang chủ</a>
+      <a href="/blog.html">Kiến thức AutoCAD</a>
+      <a href="/about.html">Giới thiệu &amp; Liên hệ</a>
+      <a href="/privacy.html">Chính sách bảo mật</a>
+      <a href="/terms.html">Điều khoản sử dụng</a>
+    </div>
+    <div style="color: #64748b; font-size: 0.82rem;">Hỗ trợ kỹ thuật: khanhksxd30@gmail.com | Zalo: 0329.778.016</div>
+  </footer>
+
+</body>
+</html>

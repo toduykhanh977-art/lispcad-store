@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hướng dẫn ghi ký hiệu cao độ, tính độ dốc & san nền nhanh trong AutoCAD | AutoCAD Tin Học Click</title>
+  <meta name="description" content="Cách xác định cao độ chuẩn ±0.000, công thức tính cao độ theo độ dốc mái/đường và mẹo tự động điền cao độ bằng Block thuộc tính hoặc Lisp chuyên dụng.">
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4552616057910500" crossorigin="anonymous"></script>
+  
+  <style>
+    body { margin: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background: #f8fafc; color: #1e293b; line-height: 1.75; }
+    .blog-nav { background: #ffffff; border-bottom: 1px solid #e2e8f0; padding: 12px 20px; position: sticky; top: 0; z-index: 50; }
+    .blog-nav-inner { max-width: 1100px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+    .blog-brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: #0f172a; font-weight: 800; font-size: 1.05rem; }
+    .blog-brand-badge { width: 32px; height: 32px; border-radius: 8px; background: #0284c7; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 900; }
+    .blog-menu { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; }
+    .blog-menu a { text-decoration: none; color: #334155; font-weight: 600; font-size: 0.92rem; padding: 6px 10px; border-radius: 6px; }
+    .blog-menu a:hover, .blog-menu a.active { background: #e0f2fe; color: #0369a1; }
+    .container { max-width: 920px; margin: 28px auto; padding: 0 18px; }
+    .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 18px; margin-top: 22px; }
+    .post-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 2px 8px rgba(15,23,42,0.04); transition: transform 0.15s; }
+    .post-card:hover { transform: translateY(-2px); border-color: #7dd3fc; }
+    .post-tag { display: inline-block; background: #e0f2fe; color: #0369a1; font-size: 0.76rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; margin-bottom: 10px; }
+    .post-card h2 { font-size: 1.08rem; margin: 0 0 8px 0; color: #0f172a; line-height: 1.4; }
+    .post-card p { font-size: 0.9rem; color: #475569; margin: 0 0 14px 0; }
+    .post-read-btn { text-decoration: none; color: #0284c7; font-weight: 700; font-size: 0.9rem; }
+    .article-box { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 30px 28px; box-shadow: 0 4px 16px rgba(15,23,42,0.04); }
+    .breadcrumb { font-size: 0.85rem; color: #64748b; margin-bottom: 14px; }
+    .breadcrumb a { color: #0284c7; text-decoration: none; }
+    .article-box h1 { font-size: 1.75rem; color: #0f172a; line-height: 1.3; margin: 0 0 10px 0; }
+    .article-meta { font-size: 0.85rem; color: #64748b; margin-bottom: 22px; padding-bottom: 14px; border-bottom: 1px solid #e2e8f0; }
+    .article-box h2 { font-size: 1.28rem; color: #0369a1; margin: 26px 0 10px 0; }
+    .article-box h3 { font-size: 1.06rem; color: #0f172a; margin: 18px 0 8px 0; }
+    .article-box ul, .article-box ol { padding-left: 22px; }
+    .article-box li { margin-bottom: 6px; }
+    .tip-box { background: #f0f9ff; border-left: 4px solid #0284c7; padding: 14px 16px; border-radius: 0 8px 8px 0; margin: 18px 0; font-size: 0.94rem; }
+    .warn-box { background: #fffbeb; border-left: 4px solid #d97706; padding: 14px 16px; border-radius: 0 8px 8px 0; margin: 18px 0; font-size: 0.94rem; }
+    table.cmd-table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 0.92rem; }
+    table.cmd-table th, table.cmd-table td { border: 1px solid #cbd5e1; padding: 9px 12px; text-align: left; }
+    table.cmd-table th { background: #f1f5f9; color: #0f172a; }
+    code { background: #f1f5f9; color: #0f172a; padding: 2px 6px; border-radius: 4px; font-family: Consolas, monospace; font-size: 0.9em; }
+    .related-box { margin-top: 30px; padding-top: 20px; border-top: 1px solid #e2e8f0; }
+    .blog-footer { background: #0f172a; color: #cbd5e1; padding: 26px 20px; margin-top: 48px; text-align: center; font-size: 0.88rem; }
+    .blog-footer a { color: #38bdf8; text-decoration: none; margin: 0 10px; }
+    @media (max-width: 640px) { .article-box { padding: 20px 16px; } .article-box h1 { font-size: 1.4rem; } }
+  </style>
+
+</head>
+<body>
+  
+  <header class="blog-nav">
+    <div class="blog-nav-inner">
+      <a href="/" class="blog-brand">
+        <div class="blog-brand-badge">A</div>
+        <span>AutoCAD Tin Học Click</span>
+      </a>
+      <nav class="blog-menu">
+        <a href="/">🏠 Trang chủ</a>
+        <a href="/course.html">🎓 Khóa học</a>
+        <a href="/learn.html">📘 Học AutoCAD</a>
+        <a href="/blog.html" class="active">📚 Kiến thức AutoCAD</a>
+        <a href="/about.html">ℹ️ Giới thiệu</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <article class="article-box">
+      <div class="breadcrumb">
+        <a href="/">Trang chủ</a> &rsaquo; <a href="/blog.html">Kiến thức AutoCAD</a> &rsaquo; <span>Kỹ thuật Xây dựng</span>
+      </div>
+      <span class="post-tag">Kỹ thuật Xây dựng</span>
+      <h1>Hướng dẫn ghi ký hiệu cao độ, tính độ dốc & san nền nhanh trong AutoCAD</h1>
+      <div class="article-meta">
+        Cập nhật: 01/12/2026 &bull; 5 phút đọc &bull; Tác giả: Kỹ thuật AutoCAD Tin Học Click
+      </div>
+      
+      <p>Trong bản vẽ kiến trúc, kết cấu và hạ tầng kỹ thuật (đường giao thông, thoát nước, san nền), việc tính toán và điền ký hiệu cao độ chính xác đóng vai trò cực kỳ quan trọng.</p>
+
+      <h2>1. Nguyên tắc chọn gốc cao độ và đơn vị ghi</h2>
+      <ul>
+        <li><strong>Kiến trúc / Kết cấu nhà dân dụng:</strong> Thường lấy cao độ nền tầng 1 hoàn thiện làm mốc <code>±0.000</code>, đơn vị ghi phổ biến là <strong>mét (m)</strong> với 3 chữ số thập phân (ví dụ <code>+3.600</code>, <code>-0.450</code>).</li>
+        <li><strong>Hạ tầng / Thủy lợi / Giao thông:</strong> Dùng cao độ tuyệt đối (hệ cao độ quốc gia Hòn Dấu), đơn vị tính bằng mét với 2 hoặc 3 số lẻ (ví dụ <code>+12.45</code>).</li>
+      </ul>
+
+      <h2>2. Công thức tính cao độ tại một điểm bất kỳ theo độ dốc</h2>
+      <p>Khi biết cao độ điểm đầu <code>H1</code>, độ dốc thiết kế <code>i (%)</code> và khoảng cách ngang <code>L (m)</code>:</p>
+      <div class="tip-box">
+        <strong>H2 = H1 ± (L × i / 100)</strong><br>
+        (Dấu <code>+</code> nếu dốc đi lên, dấu <code>-</code> nếu dốc đi xuống).
+      </div>
+      <p><em>Ví dụ:</em> Đường ống thoát nước dài <code>25m</code>, độ dốc <code>i = 2%</code>, cao độ đầu tuyến <code>-0.500m</code> → Cao độ cuối tuyến sẽ là: <code>-0.500 - (25 × 2 / 100) = -1.000m</code>.</p>
+
+      <h2>3. Cách tạo Block ký hiệu cao độ động (Dynamic Block / Attribute)</h2>
+      <ol>
+        <li>Vẽ ký hiệu tam giác cân hoặc mũi tên cao độ chuẩn tỷ lệ.</li>
+        <li>Gõ lệnh <code>ATTDEF</code> (viết tắt <code>ATT</code>) để tạo một thuộc tính chữ (Tag: <code>CAODO</code>) đặt phía trên gạch ngang của ký hiệu.</li>
+        <li>Gõ <code>BLOCK</code> (<code>B</code>) để đóng gói hình vẽ và Attribute lại thành Block <code>KY_HIEU_CAO_DO</code>.</li>
+        <li>Mỗi lần chèn Block, bạn chỉ cần nhấp đúp để sửa giá trị cao độ mà không lo lệch vị trí chữ.</li>
+      </ol>
+
+      <h2>4. Tăng tốc khi bản vẽ có hàng trăm điểm cao độ</h2>
+      <p>Nếu bạn phải bấm máy tính cộng trừ hàng trăm cao độ trên mặt cắt hoặc trắc dọc đường, thao tác thủ công rất dễ nhầm dấu. Khi đó, sử dụng <strong>Lisp tính và ghi cao độ tự động</strong> (chọn mốc gốc <code>±0.000</code>, click vào bất kỳ vị trí nào trên mặt cắt là tự động đo khoảng cách <code>Y</code>, chia tỷ lệ và xuất ra ký hiệu cao độ có sẵn dấu <code>+</code> / <code>-</code>) sẽ giúp đảm bảo chính xác 100%.</p>
+    
+      <div class="related-box">
+        <h3>📖 Bài viết liên quan bạn nên xem</h3>
+        <ul>
+          <li><a href="/blog/sua-loi-font-autocad.html" style="color: #0284c7; text-decoration: none; font-weight: 600;">Cách sửa lỗi font chữ AutoCAD (TCVN3, VNI, Unicode) triệt để từ A–Z</a></li>
+          <li><a href="/blog/huong-dan-nap-lisp-autocad.html" style="color: #0284c7; text-decoration: none; font-weight: 600;">Hướng dẫn nạp Lisp vào AutoCAD (APPLOAD & Startup Suite) không bị lỗi</a></li>
+          <li><a href="/blog/in-hang-loat-autocad-sang-pdf.html" style="color: #0284c7; text-decoration: none; font-weight: 600;">Cách in hàng loạt nhiều bản vẽ AutoCAD sang PDF nhanh, chuẩn khung tên</a></li>
+        </ul>
+      </div>
+    </article>
+  </main>
+  
+  <footer class="blog-footer">
+    <div style="font-weight: 700; color: #fff; margin-bottom: 8px;">AutoCAD Tin Học Click (tinhocclick.com)</div>
+    <div style="margin-bottom: 8px;">
+      <a href="/">Trang chủ</a>
+      <a href="/blog.html">Kiến thức AutoCAD</a>
+      <a href="/about.html">Giới thiệu &amp; Liên hệ</a>
+      <a href="/privacy.html">Chính sách bảo mật</a>
+      <a href="/terms.html">Điều khoản sử dụng</a>
+    </div>
+    <div style="color: #64748b; font-size: 0.82rem;">Hỗ trợ kỹ thuật: khanhksxd30@gmail.com | Zalo: 0329.778.016</div>
+  </footer>
+
+</body>
+</html>

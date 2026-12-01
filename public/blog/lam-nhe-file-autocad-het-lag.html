@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cách làm nhẹ file AutoCAD bị giật lag, nặng hàng chục MB chỉ trong 2 phút | AutoCAD Tin Học Click</title>
+  <meta name="description" content="Hướng dẫn dọn rác bản vẽ AutoCAD bằng lệnh PURGE, -PURGE Regapps, OVERKILL xóa nét trùng và xử lý lỗi file chứa quá nhiều DGN Linetypes.">
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4552616057910500" crossorigin="anonymous"></script>
+  
+  <style>
+    body { margin: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background: #f8fafc; color: #1e293b; line-height: 1.75; }
+    .blog-nav { background: #ffffff; border-bottom: 1px solid #e2e8f0; padding: 12px 20px; position: sticky; top: 0; z-index: 50; }
+    .blog-nav-inner { max-width: 1100px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+    .blog-brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: #0f172a; font-weight: 800; font-size: 1.05rem; }
+    .blog-brand-badge { width: 32px; height: 32px; border-radius: 8px; background: #0284c7; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 900; }
+    .blog-menu { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; }
+    .blog-menu a { text-decoration: none; color: #334155; font-weight: 600; font-size: 0.92rem; padding: 6px 10px; border-radius: 6px; }
+    .blog-menu a:hover, .blog-menu a.active { background: #e0f2fe; color: #0369a1; }
+    .container { max-width: 920px; margin: 28px auto; padding: 0 18px; }
+    .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 18px; margin-top: 22px; }
+    .post-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 2px 8px rgba(15,23,42,0.04); transition: transform 0.15s; }
+    .post-card:hover { transform: translateY(-2px); border-color: #7dd3fc; }
+    .post-tag { display: inline-block; background: #e0f2fe; color: #0369a1; font-size: 0.76rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; margin-bottom: 10px; }
+    .post-card h2 { font-size: 1.08rem; margin: 0 0 8px 0; color: #0f172a; line-height: 1.4; }
+    .post-card p { font-size: 0.9rem; color: #475569; margin: 0 0 14px 0; }
+    .post-read-btn { text-decoration: none; color: #0284c7; font-weight: 700; font-size: 0.9rem; }
+    .article-box { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 30px 28px; box-shadow: 0 4px 16px rgba(15,23,42,0.04); }
+    .breadcrumb { font-size: 0.85rem; color: #64748b; margin-bottom: 14px; }
+    .breadcrumb a { color: #0284c7; text-decoration: none; }
+    .article-box h1 { font-size: 1.75rem; color: #0f172a; line-height: 1.3; margin: 0 0 10px 0; }
+    .article-meta { font-size: 0.85rem; color: #64748b; margin-bottom: 22px; padding-bottom: 14px; border-bottom: 1px solid #e2e8f0; }
+    .article-box h2 { font-size: 1.28rem; color: #0369a1; margin: 26px 0 10px 0; }
+    .article-box h3 { font-size: 1.06rem; color: #0f172a; margin: 18px 0 8px 0; }
+    .article-box ul, .article-box ol { padding-left: 22px; }
+    .article-box li { margin-bottom: 6px; }
+    .tip-box { background: #f0f9ff; border-left: 4px solid #0284c7; padding: 14px 16px; border-radius: 0 8px 8px 0; margin: 18px 0; font-size: 0.94rem; }
+    .warn-box { background: #fffbeb; border-left: 4px solid #d97706; padding: 14px 16px; border-radius: 0 8px 8px 0; margin: 18px 0; font-size: 0.94rem; }
+    table.cmd-table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 0.92rem; }
+    table.cmd-table th, table.cmd-table td { border: 1px solid #cbd5e1; padding: 9px 12px; text-align: left; }
+    table.cmd-table th { background: #f1f5f9; color: #0f172a; }
+    code { background: #f1f5f9; color: #0f172a; padding: 2px 6px; border-radius: 4px; font-family: Consolas, monospace; font-size: 0.9em; }
+    .related-box { margin-top: 30px; padding-top: 20px; border-top: 1px solid #e2e8f0; }
+    .blog-footer { background: #0f172a; color: #cbd5e1; padding: 26px 20px; margin-top: 48px; text-align: center; font-size: 0.88rem; }
+    .blog-footer a { color: #38bdf8; text-decoration: none; margin: 0 10px; }
+    @media (max-width: 640px) { .article-box { padding: 20px 16px; } .article-box h1 { font-size: 1.4rem; } }
+  </style>
+
+</head>
+<body>
+  
+  <header class="blog-nav">
+    <div class="blog-nav-inner">
+      <a href="/" class="blog-brand">
+        <div class="blog-brand-badge">A</div>
+        <span>AutoCAD Tin Học Click</span>
+      </a>
+      <nav class="blog-menu">
+        <a href="/">🏠 Trang chủ</a>
+        <a href="/course.html">🎓 Khóa học</a>
+        <a href="/learn.html">📘 Học AutoCAD</a>
+        <a href="/blog.html" class="active">📚 Kiến thức AutoCAD</a>
+        <a href="/about.html">ℹ️ Giới thiệu</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <article class="article-box">
+      <div class="breadcrumb">
+        <a href="/">Trang chủ</a> &rsaquo; <a href="/blog.html">Kiến thức AutoCAD</a> &rsaquo; <span>Tối ưu hiệu năng</span>
+      </div>
+      <span class="post-tag">Tối ưu hiệu năng</span>
+      <h1>Cách làm nhẹ file AutoCAD bị giật lag, nặng hàng chục MB chỉ trong 2 phút</h1>
+      <div class="article-meta">
+        Cập nhật: 01/12/2026 &bull; 5 phút đọc &bull; Tác giả: Kỹ thuật AutoCAD Tin Học Click
+      </div>
+      
+      <p>Có những bản vẽ mặt bằng nhìn rất ít nét nhưng dung lượng lên tới 30–50 MB, mỗi lần zoom hoặc pan chuột là AutoCAD đơ cứng vài giây. Nguyên nhân thường do file tích tụ quá nhiều dữ liệu rác (Block ẩn, Layer không dùng, nét chồng đè, Regapps hoặc DGN Linetypes từ phần mềm khác chuyển sang).</p>
+
+      <h2>Bước 1: Xóa nét vẽ trùng lặp bằng lệnh OVERKILL</h2>
+      <ol>
+        <li>Gõ lệnh <code>OVERKILL</code> → nhấn <strong>Enter</strong>.</li>
+        <li>Gõ <code>ALL</code> → nhấn <strong>Enter</strong> 2 lần để chọn toàn bộ đối tượng và mở hộp thoại cài đặt.</li>
+        <li>Bấm <strong>OK</strong>. Lệnh này sẽ tự động gộp và xóa các đoạn thẳng, cung tròn nằm chồng đè lên nhau.</li>
+      </ol>
+
+      <h2>Bước 2: Dọn dẹp sâu bằng lệnh -PURGE (có dấu gạch ngang)</h2>
+      <p>Lệnh <code>PU</code> (PURGE) thông thường không xóa được <strong>Registered Applications (Regapps)</strong> — thủ phạm hàng đầu làm phình dung lượng file và gây lag khi copy/paste.</p>
+      <ol>
+        <li>Gõ chính xác <code>-PURGE</code> (nhớ có dấu trừ phía trước) → nhấn <strong>Enter</strong>.</li>
+        <li>Gõ <code>R</code> (chọn <code>Regapps</code>) → nhấn <strong>Enter</strong>.</li>
+        <li>Nhấn <strong>Enter</strong> để chấp nhận dấu <code>*</code> (chọn tất cả).</li>
+        <li>Gõ <code>N</code> (No - không cần hỏi xác nhận từng mục) → nhấn <strong>Enter</strong>.</li>
+        <li>Sau đó gõ lại <code>-PURGE</code> → chọn <code>A</code> (All) → nhấn Enter → gõ <code>N</code> để dọn sạch toàn bộ Block, Layer, DimStyle thừa.</li>
+      </ol>
+
+      <h2>Bước 3: Kiểm tra và sửa lỗi bản vẽ bằng AUDIT</h2>
+      <p>Gõ lệnh <code>AUDIT</code> → nhấn <strong>Enter</strong> → gõ <code>Y</code> (Yes) để AutoCAD tự động quét và sửa các lỗi cấu trúc cơ sở dữ liệu bên trong file DWG.</p>
+
+      <h2>Bước 4: Dùng WBLOCK để xuất sang file sạch hoàn toàn</h2>
+      <p>Nếu đã làm 3 bước trên mà file vẫn nặng bất thường (thường do rác DGN Linetypes ẩn từ MicroStation/Revit xuất sang):</p>
+      <ol>
+        <li>Mở bản vẽ, gõ <code>WBLOCK</code> → chọn <strong>Entire drawing</strong> (Hoặc chọn thủ công toàn bộ phần bản vẽ cần giữ lại).</li>
+        <li>Chọn đường dẫn lưu thành một file <code>.dwg</code> mới.</li>
+        <li>Mở file mới vừa tạo, bạn sẽ thấy dung lượng thường giảm từ hàng chục MB xuống chỉ còn vài trăm KB – 2 MB và thao tác mượt mà trở lại.</li>
+      </ol>
+    
+      <div class="related-box">
+        <h3>📖 Bài viết liên quan bạn nên xem</h3>
+        <ul>
+          <li><a href="/blog/sua-loi-font-autocad.html" style="color: #0284c7; text-decoration: none; font-weight: 600;">Cách sửa lỗi font chữ AutoCAD (TCVN3, VNI, Unicode) triệt để từ A–Z</a></li>
+          <li><a href="/blog/huong-dan-nap-lisp-autocad.html" style="color: #0284c7; text-decoration: none; font-weight: 600;">Hướng dẫn nạp Lisp vào AutoCAD (APPLOAD & Startup Suite) không bị lỗi</a></li>
+          <li><a href="/blog/in-hang-loat-autocad-sang-pdf.html" style="color: #0284c7; text-decoration: none; font-weight: 600;">Cách in hàng loạt nhiều bản vẽ AutoCAD sang PDF nhanh, chuẩn khung tên</a></li>
+        </ul>
+      </div>
+    </article>
+  </main>
+  
+  <footer class="blog-footer">
+    <div style="font-weight: 700; color: #fff; margin-bottom: 8px;">AutoCAD Tin Học Click (tinhocclick.com)</div>
+    <div style="margin-bottom: 8px;">
+      <a href="/">Trang chủ</a>
+      <a href="/blog.html">Kiến thức AutoCAD</a>
+      <a href="/about.html">Giới thiệu &amp; Liên hệ</a>
+      <a href="/privacy.html">Chính sách bảo mật</a>
+      <a href="/terms.html">Điều khoản sử dụng</a>
+    </div>
+    <div style="color: #64748b; font-size: 0.82rem;">Hỗ trợ kỹ thuật: khanhksxd30@gmail.com | Zalo: 0329.778.016</div>
+  </footer>
+
+</body>
+</html>
