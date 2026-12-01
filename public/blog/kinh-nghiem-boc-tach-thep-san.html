@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kinh nghiệm tính khối lượng cốt thép Sàn (thép lớp dưới, thép mũ và thép chân chó) | AutoCAD Tin Học Click</title>
+  <meta name="description" content="Hướng dẫn cách bóc tách thép sàn 2 lớp chuẩn xác: xác định chiều dài neo thép lớp dưới vào dầm, vùng thép mũ lớp trên L/4, trừ lỗ mở cầu thang và tính thép chân chó.">
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4552616057910500" crossorigin="anonymous"></script>
+  
+  <style>
+    body { margin: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background: #f8fafc; color: #1e293b; line-height: 1.75; }
+    .blog-nav { background: #ffffff; border-bottom: 1px solid #e2e8f0; padding: 12px 20px; position: sticky; top: 0; z-index: 50; }
+    .blog-nav-inner { max-width: 1100px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+    .blog-brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: #0f172a; font-weight: 800; font-size: 1.05rem; }
+    .blog-brand-badge { width: 32px; height: 32px; border-radius: 8px; background: #0284c7; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 900; }
+    .blog-menu { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; }
+    .blog-menu a { text-decoration: none; color: #334155; font-weight: 600; font-size: 0.92rem; padding: 6px 10px; border-radius: 6px; }
+    .blog-menu a:hover, .blog-menu a.active { background: #e0f2fe; color: #0369a1; }
+    .container { max-width: 920px; margin: 28px auto; padding: 0 18px; }
+    .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 18px; margin-top: 22px; }
+    .post-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 2px 8px rgba(15,23,42,0.04); transition: transform 0.15s; }
+    .post-card:hover { transform: translateY(-2px); border-color: #7dd3fc; }
+    .post-tag { display: inline-block; background: #e0f2fe; color: #0369a1; font-size: 0.76rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; margin-bottom: 10px; }
+    .post-card h2 { font-size: 1.08rem; margin: 0 0 8px 0; color: #0f172a; line-height: 1.4; }
+    .post-card p { font-size: 0.9rem; color: #475569; margin: 0 0 14px 0; }
+    .post-read-btn { text-decoration: none; color: #0284c7; font-weight: 700; font-size: 0.9rem; }
+    .article-box { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 30px 28px; box-shadow: 0 4px 16px rgba(15,23,42,0.04); }
+    .breadcrumb { font-size: 0.85rem; color: #64748b; margin-bottom: 14px; }
+    .breadcrumb a { color: #0284c7; text-decoration: none; }
+    .article-box h1 { font-size: 1.75rem; color: #0f172a; line-height: 1.3; margin: 0 0 10px 0; }
+    .article-meta { font-size: 0.85rem; color: #64748b; margin-bottom: 22px; padding-bottom: 14px; border-bottom: 1px solid #e2e8f0; }
+    .article-box h2 { font-size: 1.28rem; color: #0369a1; margin: 26px 0 10px 0; }
+    .article-box h3 { font-size: 1.06rem; color: #0f172a; margin: 18px 0 8px 0; }
+    .article-box ul, .article-box ol { padding-left: 22px; }
+    .article-box li { margin-bottom: 6px; }
+    .tip-box { background: #f0f9ff; border-left: 4px solid #0284c7; padding: 14px 16px; border-radius: 0 8px 8px 0; margin: 18px 0; font-size: 0.94rem; }
+    .warn-box { background: #fffbeb; border-left: 4px solid #d97706; padding: 14px 16px; border-radius: 0 8px 8px 0; margin: 18px 0; font-size: 0.94rem; }
+    table.cmd-table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 0.92rem; }
+    table.cmd-table th, table.cmd-table td { border: 1px solid #cbd5e1; padding: 9px 12px; text-align: left; }
+    table.cmd-table th { background: #f1f5f9; color: #0f172a; }
+    code { background: #f1f5f9; color: #0f172a; padding: 2px 6px; border-radius: 4px; font-family: Consolas, monospace; font-size: 0.9em; }
+    .related-box { margin-top: 30px; padding-top: 20px; border-top: 1px solid #e2e8f0; }
+    .article-figure { margin: 18px 0 22px 0; text-align: center; }
+    .article-figure img { width: 100%; max-height: 440px; object-fit: cover; border-radius: 12px; border: 1px solid #cbd5e1; box-shadow: 0 4px 12px rgba(15,23,42,0.08); }
+    .article-figure figcaption { font-size: 0.84rem; color: #64748b; margin-top: 8px; font-style: italic; }
+    .post-thumb { width: 100%; height: 155px; object-fit: cover; border-radius: 8px; margin-bottom: 12px; border: 1px solid #e2e8f0; }
+    .blog-footer { background: #0f172a; color: #cbd5e1; padding: 26px 20px; margin-top: 48px; text-align: center; font-size: 0.88rem; }
+    .blog-footer a { color: #38bdf8; text-decoration: none; margin: 0 10px; }
+    @media (max-width: 640px) { .article-box { padding: 20px 16px; } .article-box h1 { font-size: 1.4rem; } }
+  </style>
+
+</head>
+<body>
+  
+  <header class="blog-nav">
+    <div class="blog-nav-inner">
+      <a href="/" class="blog-brand">
+        <div class="blog-brand-badge">A</div>
+        <span>AutoCAD Tin Học Click</span>
+      </a>
+      <nav class="blog-menu">
+        <a href="/">🏠 Trang chủ</a>
+        <a href="/course.html">🎓 Khóa học</a>
+        <a href="/learn.html">📘 Học AutoCAD</a>
+        <a href="/blog.html" class="active">📚 Kiến thức AutoCAD</a>
+        <a href="/about.html">ℹ️ Giới thiệu</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <article class="article-box">
+      <div class="breadcrumb">
+        <a href="/">Trang chủ</a> &rsaquo; <a href="/blog.html">Kiến thức AutoCAD</a> &rsaquo; <span>Bóc tách Cốt thép</span>
+      </div>
+      <span class="post-tag">Bóc tách Cốt thép</span>
+      <h1>Kinh nghiệm tính khối lượng cốt thép Sàn (thép lớp dưới, thép mũ và thép chân chó)</h1>
+      <div class="article-meta">
+        Cập nhật: 01/12/2026 &bull; 6 phút đọc &bull; Tác giả: Kỹ thuật AutoCAD Tin Học Click
+      </div>
+      <figure class="article-figure"><img src="/images/blog/thep-san-2-lop.jpg" alt="Kinh nghiệm tính khối lượng cốt thép Sàn (thép lớp dưới, thép mũ và thép chân chó)"><figcaption>Mô hình bố trí cốt thép sàn 2 lớp: lưới thép lớp dưới, thép mũ lớp trên và thép chân chó.</figcaption></figure>
+      
+      <p>Sàn chiếm diện tích bề mặt lớn nhất trong nhà dân dụng và nhà cao tầng. Việc bóc tách thép sàn đòi hỏi sự cẩn thận ở các vị trí giao với dầm biên, ô sàn liên tục và các lỗ mở kỹ thuật (cầu thang, giếng trời, hộp gen).</p>
+
+      <h2>1. Thép sàn lớp dưới (Thép chịu mô-men dương)</h2>
+      <ul>
+        <li>Chiều dài thanh chạy từ dầm này sang dầm kia phải cộng thêm <strong>đoạn neo vào dầm</strong> ở hai đầu (thường neo tới trục tim dầm hoặc tối thiểu <code>10d–15d</code> kể từ mép dầm).</li>
+        <li>Số lượng thanh trong mỗi ô sàn tính theo chiều dài thông thủy giữa 2 mép dầm: <code>N = (L_thông thủy - 2×50mm) / a + 1</code>.</li>
+        <li>Với các ô sàn có diện tích lớn hơn chiều dài cây thép <code>11.7m</code>, cần tính thêm đoạn nối chồng.</li>
+      </ul>
+
+      <h2>2. Thép mũ lớp trên (Thép chịu mô-men âm vùng gối)</h2>
+      <ul>
+        <li>Tại dầm biên: Thép mũ phải bẻ móc neo xuống trong dầm biên (đoạn bẻ xuống khoảng <code>h_dầm - 2×BV</code> hoặc theo chi tiết) và vươn vào trong ô sàn một đoạn <code>L/4</code> (với <code>L</code> là nhịp cạnh ngắn của ô sàn).</li>
+        <li>Tại dầm giữa (2 ô sàn liên tiếp): Thép mũ chạy vắt qua dầm sang mỗi bên <code>L1/4</code> và <code>L2/4</code>.</li>
+        <li><strong>Thép cấu tạo (thép phân bố dưới thép mũ):</strong> Đừng quên dải thép cấu tạo vuông góc để giữ cố định các thanh thép mũ (thường là <code>Ø6a250</code> hoặc <code>Ø8a250</code>).</li>
+      </ul>
+
+      <h2>3. Thép chân chó (thép kê lớp trên) &amp; Trừ lỗ mở</h2>
+      <div class="warn-box">
+        <strong>Mẹo thực tế:</strong> Thép chân chó (<code>Ø10</code> hoặc <code>Ø12</code>) dùng để đỡ lưới thép lớp trên hoặc thép mũ không bị sập xuống khi đổ bê tông. Theo kinh nghiệm thi công, mật độ trung bình khoảng <strong>1 con kê / m²</strong> (tương đương khoảng <code>0.4 – 0.6 m</code> thép cho mỗi m² sàn 2 lớp).
+      </div>
+      <ul>
+        <li><strong>Trừ lỗ mở:</strong> Các lỗ mở nhỏ như hộp kỹ thuật dưới <code>0.3 m²</code> thường không cần trừ nhưng vẫn phải cộng thêm thanh thép <strong>gia cường quanh mép lỗ mở</strong> (thường là 2 thanh <code>Ø12</code> đặt chéo góc 45° tại 4 góc lỗ).</li>
+      </ul>
+    
+      <div class="related-box">
+        <h3>📖 Bài viết liên quan bạn nên xem</h3>
+        <ul>
+          <li><a href="/blog/sua-loi-font-autocad.html" style="color: #0284c7; text-decoration: none; font-weight: 600;">Cách sửa lỗi font chữ AutoCAD (TCVN3, VNI, Unicode) triệt để từ A–Z</a></li>
+          <li><a href="/blog/huong-dan-nap-lisp-autocad.html" style="color: #0284c7; text-decoration: none; font-weight: 600;">Hướng dẫn nạp Lisp vào AutoCAD (APPLOAD & Startup Suite) không bị lỗi</a></li>
+          <li><a href="/blog/in-hang-loat-autocad-sang-pdf.html" style="color: #0284c7; text-decoration: none; font-weight: 600;">Cách in hàng loạt nhiều bản vẽ AutoCAD sang PDF nhanh, chuẩn khung tên</a></li>
+        </ul>
+      </div>
+    </article>
+    <div id="thc-pass-unlock-box"></div>
+  </main>
+  <script src="/js/blog-pass-timer.js"></script>
+  
+  <footer class="blog-footer">
+    <div style="font-weight: 700; color: #fff; margin-bottom: 8px;">AutoCAD Tin Học Click (tinhocclick.com)</div>
+    <div style="margin-bottom: 8px;">
+      <a href="/">Trang chủ</a>
+      <a href="/blog.html">Kiến thức AutoCAD</a>
+      <a href="/about.html">Giới thiệu &amp; Liên hệ</a>
+      <a href="/privacy.html">Chính sách bảo mật</a>
+      <a href="/terms.html">Điều khoản sử dụng</a>
+    </div>
+    <div style="color: #64748b; font-size: 0.82rem;">Hỗ trợ kỹ thuật: khanhksxd30@gmail.com | Zalo: 0329.778.016</div>
+  </footer>
+
+</body>
+</html>

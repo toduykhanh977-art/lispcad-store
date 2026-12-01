@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hướng dẫn bóc tách cốt thép Cột & Dầm: Cách tính nối chồng, neo thép và cốt đai | AutoCAD Tin Học Click</title>
+  <meta name="description" content="Kinh nghiệm bóc tách thép chủ dọc, thép gia cường gối/nhịp dầm, tính nối chồng 30D–40D và chia vùng bố trí thép đai dày/thưa chuẩn hồ sơ thi công.">
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4552616057910500" crossorigin="anonymous"></script>
+  
+  <style>
+    body { margin: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background: #f8fafc; color: #1e293b; line-height: 1.75; }
+    .blog-nav { background: #ffffff; border-bottom: 1px solid #e2e8f0; padding: 12px 20px; position: sticky; top: 0; z-index: 50; }
+    .blog-nav-inner { max-width: 1100px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+    .blog-brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: #0f172a; font-weight: 800; font-size: 1.05rem; }
+    .blog-brand-badge { width: 32px; height: 32px; border-radius: 8px; background: #0284c7; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 900; }
+    .blog-menu { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; }
+    .blog-menu a { text-decoration: none; color: #334155; font-weight: 600; font-size: 0.92rem; padding: 6px 10px; border-radius: 6px; }
+    .blog-menu a:hover, .blog-menu a.active { background: #e0f2fe; color: #0369a1; }
+    .container { max-width: 920px; margin: 28px auto; padding: 0 18px; }
+    .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 18px; margin-top: 22px; }
+    .post-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 2px 8px rgba(15,23,42,0.04); transition: transform 0.15s; }
+    .post-card:hover { transform: translateY(-2px); border-color: #7dd3fc; }
+    .post-tag { display: inline-block; background: #e0f2fe; color: #0369a1; font-size: 0.76rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; margin-bottom: 10px; }
+    .post-card h2 { font-size: 1.08rem; margin: 0 0 8px 0; color: #0f172a; line-height: 1.4; }
+    .post-card p { font-size: 0.9rem; color: #475569; margin: 0 0 14px 0; }
+    .post-read-btn { text-decoration: none; color: #0284c7; font-weight: 700; font-size: 0.9rem; }
+    .article-box { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 30px 28px; box-shadow: 0 4px 16px rgba(15,23,42,0.04); }
+    .breadcrumb { font-size: 0.85rem; color: #64748b; margin-bottom: 14px; }
+    .breadcrumb a { color: #0284c7; text-decoration: none; }
+    .article-box h1 { font-size: 1.75rem; color: #0f172a; line-height: 1.3; margin: 0 0 10px 0; }
+    .article-meta { font-size: 0.85rem; color: #64748b; margin-bottom: 22px; padding-bottom: 14px; border-bottom: 1px solid #e2e8f0; }
+    .article-box h2 { font-size: 1.28rem; color: #0369a1; margin: 26px 0 10px 0; }
+    .article-box h3 { font-size: 1.06rem; color: #0f172a; margin: 18px 0 8px 0; }
+    .article-box ul, .article-box ol { padding-left: 22px; }
+    .article-box li { margin-bottom: 6px; }
+    .tip-box { background: #f0f9ff; border-left: 4px solid #0284c7; padding: 14px 16px; border-radius: 0 8px 8px 0; margin: 18px 0; font-size: 0.94rem; }
+    .warn-box { background: #fffbeb; border-left: 4px solid #d97706; padding: 14px 16px; border-radius: 0 8px 8px 0; margin: 18px 0; font-size: 0.94rem; }
+    table.cmd-table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 0.92rem; }
+    table.cmd-table th, table.cmd-table td { border: 1px solid #cbd5e1; padding: 9px 12px; text-align: left; }
+    table.cmd-table th { background: #f1f5f9; color: #0f172a; }
+    code { background: #f1f5f9; color: #0f172a; padding: 2px 6px; border-radius: 4px; font-family: Consolas, monospace; font-size: 0.9em; }
+    .related-box { margin-top: 30px; padding-top: 20px; border-top: 1px solid #e2e8f0; }
+    .article-figure { margin: 18px 0 22px 0; text-align: center; }
+    .article-figure img { width: 100%; max-height: 440px; object-fit: cover; border-radius: 12px; border: 1px solid #cbd5e1; box-shadow: 0 4px 12px rgba(15,23,42,0.08); }
+    .article-figure figcaption { font-size: 0.84rem; color: #64748b; margin-top: 8px; font-style: italic; }
+    .post-thumb { width: 100%; height: 155px; object-fit: cover; border-radius: 8px; margin-bottom: 12px; border: 1px solid #e2e8f0; }
+    .blog-footer { background: #0f172a; color: #cbd5e1; padding: 26px 20px; margin-top: 48px; text-align: center; font-size: 0.88rem; }
+    .blog-footer a { color: #38bdf8; text-decoration: none; margin: 0 10px; }
+    @media (max-width: 640px) { .article-box { padding: 20px 16px; } .article-box h1 { font-size: 1.4rem; } }
+  </style>
+
+</head>
+<body>
+  
+  <header class="blog-nav">
+    <div class="blog-nav-inner">
+      <a href="/" class="blog-brand">
+        <div class="blog-brand-badge">A</div>
+        <span>AutoCAD Tin Học Click</span>
+      </a>
+      <nav class="blog-menu">
+        <a href="/">🏠 Trang chủ</a>
+        <a href="/course.html">🎓 Khóa học</a>
+        <a href="/learn.html">📘 Học AutoCAD</a>
+        <a href="/blog.html" class="active">📚 Kiến thức AutoCAD</a>
+        <a href="/about.html">ℹ️ Giới thiệu</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <article class="article-box">
+      <div class="breadcrumb">
+        <a href="/">Trang chủ</a> &rsaquo; <a href="/blog.html">Kiến thức AutoCAD</a> &rsaquo; <span>Bóc tách Cốt thép</span>
+      </div>
+      <span class="post-tag">Bóc tách Cốt thép</span>
+      <h1>Hướng dẫn bóc tách cốt thép Cột & Dầm: Cách tính nối chồng, neo thép và cốt đai</h1>
+      <div class="article-meta">
+        Cập nhật: 01/12/2026 &bull; 7 phút đọc &bull; Tác giả: Kỹ thuật AutoCAD Tin Học Click
+      </div>
+      <figure class="article-figure"><img src="/images/blog/thep-dam-cot.jpg" alt="Hướng dẫn bóc tách cốt thép Cột & Dầm: Cách tính nối chồng, neo thép và cốt đai"><figcaption>Chi tiết lồng cốt thép nút khung dầm – cột, vùng nối chồng và mật độ thép đai vùng gối.</figcaption></figure>
+      
+      <p>Cột và dầm là hai cấu kiện có nhiều đoạn nối chồng, neo góc và thay đổi bước đai liên tục. Nếu chỉ đo thẳng theo chiều dài dầm hoặc chiều cao tầng thì khối lượng thép thực tế sẽ chênh lệch rất nhiều so với bản vẽ.</p>
+
+      <h2>1. Cách tính chiều dài cốt thép Cột</h2>
+      <ul>
+        <li><strong>Thép chủ dọc cột:</strong> Mỗi tầng cao <code>H_tầng</code>, chiều dài 1 thanh thép chủ được tính bằng <code>H_tầng + L_nối</code>. Đoạn nối chồng <code>L_nối</code> thông thường lấy từ <code>30d – 40d</code> (với bê tông B20–B25, thép CB400-V thường lấy <code>40d</code> cho vùng kéo).</li>
+        <li><strong>Lưu ý tại tầng mái:</strong> Thép cột lên tới dầm mái không nối tiếp lên trên nữa mà phải <strong>bẻ neo vào dầm mái</strong> (hoặc bẻ móc chữ L) với chiều dài neo tối thiểu <code>30d–35d</code>.</li>
+        <li><strong>Đai cột (đai bao &amp; đai C/nhánh):</strong> Cần đếm kỹ các thanh đai C hoặc đai lồng ở giữa cột (nếu cột có nhiều thanh thép chủ) vì bản vẽ mặt bằng cột mới thể hiện rõ các nhánh đai phụ này.</li>
+      </ul>
+
+      <h2>2. Cách bóc tách cốt thép Dầm (Thép chạy suốt, thép tăng cường, thép đai)</h2>
+      <p>Khi bóc thép dầm, nên tách rõ từng nhóm thanh theo đúng mặt cắt dọc:</p>
+      <ol>
+        <li><strong>Thép chủ chạy suốt (lớp trên &amp; lớp dưới):</strong> Tính từ mép ngoài cột biên bên này sang mép ngoài cột biên bên kia, trừ lớp bảo vệ 2 đầu cột, cộng thêm 2 đoạn <strong>bẻ neo 90°</strong> vào nút cột (nếu chiều rộng cột không đủ dài thẳng <code>La</code>). Nếu chiều dài dầm vượt quá <code>11.7m</code> (chiều dài 1 cây thép thương phẩm), phải cộng thêm <strong>mối nối chồng</strong> (thép trên nối ở giữa nhịp, thép dưới nối ở gần gối).</li>
+        <li><strong>Thép tăng cường (gia cường) vùng gối và giữa nhịp:</strong> Đọc kỹ tỷ lệ cắt thép trên dầm (thường thép gối vươn ra <code>L/4</code> hoặc <code>L/3</code> tính từ mép cột/dầm chính). Đừng quên thép giá (thép cấu tạo chống phình bụng dầm) đối với các dầm có chiều cao <code>h ≥ 700 mm</code>.</li>
+        <li><strong>Thép đai dầm:</strong> Chia làm 2 vùng rõ rệt trên mỗi nhịp thông thủy <code>L_tt</code>:
+          <ul>
+            <li>Vùng gần gối (chiều dài mỗi bên <code>L_tt / 4</code>): bước đai dày (ví dụ <code>a100</code>).</li>
+            <li>Vùng giữa nhịp (chiều dài <code>L_tt / 2</code>): bước đai thưa (ví dụ <code>a200</code>).</li>
+            <li>Cách tính chiều dài 1 vòng đai: <code>2 × [(b - 2×BV) + (h - 2×BV)] + 2 × đoạn móc neo (10d)</code>.</li>
+          </ul>
+        </li>
+      </ol>
+    
+      <div class="related-box">
+        <h3>📖 Bài viết liên quan bạn nên xem</h3>
+        <ul>
+          <li><a href="/blog/sua-loi-font-autocad.html" style="color: #0284c7; text-decoration: none; font-weight: 600;">Cách sửa lỗi font chữ AutoCAD (TCVN3, VNI, Unicode) triệt để từ A–Z</a></li>
+          <li><a href="/blog/huong-dan-nap-lisp-autocad.html" style="color: #0284c7; text-decoration: none; font-weight: 600;">Hướng dẫn nạp Lisp vào AutoCAD (APPLOAD & Startup Suite) không bị lỗi</a></li>
+          <li><a href="/blog/in-hang-loat-autocad-sang-pdf.html" style="color: #0284c7; text-decoration: none; font-weight: 600;">Cách in hàng loạt nhiều bản vẽ AutoCAD sang PDF nhanh, chuẩn khung tên</a></li>
+        </ul>
+      </div>
+    </article>
+    <div id="thc-pass-unlock-box"></div>
+  </main>
+  <script src="/js/blog-pass-timer.js"></script>
+  
+  <footer class="blog-footer">
+    <div style="font-weight: 700; color: #fff; margin-bottom: 8px;">AutoCAD Tin Học Click (tinhocclick.com)</div>
+    <div style="margin-bottom: 8px;">
+      <a href="/">Trang chủ</a>
+      <a href="/blog.html">Kiến thức AutoCAD</a>
+      <a href="/about.html">Giới thiệu &amp; Liên hệ</a>
+      <a href="/privacy.html">Chính sách bảo mật</a>
+      <a href="/terms.html">Điều khoản sử dụng</a>
+    </div>
+    <div style="color: #64748b; font-size: 0.82rem;">Hỗ trợ kỹ thuật: khanhksxd30@gmail.com | Zalo: 0329.778.016</div>
+  </footer>
+
+</body>
+</html>

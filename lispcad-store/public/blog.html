@@ -40,6 +40,10 @@
     table.cmd-table th { background: #f1f5f9; color: #0f172a; }
     code { background: #f1f5f9; color: #0f172a; padding: 2px 6px; border-radius: 4px; font-family: Consolas, monospace; font-size: 0.9em; }
     .related-box { margin-top: 30px; padding-top: 20px; border-top: 1px solid #e2e8f0; }
+    .article-figure { margin: 18px 0 22px 0; text-align: center; }
+    .article-figure img { width: 100%; max-height: 440px; object-fit: cover; border-radius: 12px; border: 1px solid #cbd5e1; box-shadow: 0 4px 12px rgba(15,23,42,0.08); }
+    .article-figure figcaption { font-size: 0.84rem; color: #64748b; margin-top: 8px; font-style: italic; }
+    .post-thumb { width: 100%; height: 155px; object-fit: cover; border-radius: 8px; margin-bottom: 12px; border: 1px solid #e2e8f0; }
     .blog-footer { background: #0f172a; color: #cbd5e1; padding: 26px 20px; margin-top: 48px; text-align: center; font-size: 0.88rem; }
     .blog-footer a { color: #38bdf8; text-decoration: none; margin: 0 10px; }
     @media (max-width: 640px) { .article-box { padding: 20px 16px; } .article-box h1 { font-size: 1.4rem; } }
@@ -76,78 +80,72 @@
       
       <article class="post-card">
         <div>
-          <span class="post-tag">Font chữ & Hiển thị</span>
-          <h2><a href="/blog/sua-loi-font-autocad.html" style="color: inherit; text-decoration: none;">Cách sửa lỗi font chữ AutoCAD (TCVN3, VNI, Unicode) triệt để từ A–Z</a></h2>
-          <p>Hướng dẫn phân biệt nguyên nhân lỗi font .SHX và .TTF trong AutoCAD, cách cài đặt font chuẩn vào hệ thống và chuyển đổi bảng mã TCVN3, VNI sang Unicode nhanh chóng.</p>
-        </div>
-        <div style="display: flex; justify-content: space-between; align-items: center; padding-top: 10px; border-top: 1px solid #f1f5f9;">
-          <span style="font-size: 0.8rem; color: #64748b;">⏱ 6 phút đọc</span>
-          <a href="/blog/sua-loi-font-autocad.html" class="post-read-btn">Đọc chi tiết &rarr;</a>
-        </div>
-      </article>
-
-      <article class="post-card">
-        <div>
-          <span class="post-tag">LispCAD & Tự động hóa</span>
-          <h2><a href="/blog/huong-dan-nap-lisp-autocad.html" style="color: inherit; text-decoration: none;">Hướng dẫn nạp Lisp vào AutoCAD (APPLOAD & Startup Suite) không bị lỗi</a></h2>
-          <p>Cách load file .LSP, .FAS, .VLX vào AutoCAD 2007–2027 chỉ 1 lần dùng mãi mãi qua Startup Suite, kèm cách xử lý lỗi LOAD failed và bảo mật Trusted Locations.</p>
+          <a href="/blog/meo-kiem-tra-bang-thong-ke-thep-autocad.html"><img src="/images/blog/boc-tach-khoi-luong-autocad.jpg" alt="Mẹo kiểm tra bảng thống kê cốt thép trên AutoCAD tránh sai sót khi làm dự toán" class="post-thumb"></a>
+          <span class="post-tag">Bóc tách Cốt thép</span>
+          <h2><a href="/blog/meo-kiem-tra-bang-thong-ke-thep-autocad.html" style="color: inherit; text-decoration: none;">Mẹo kiểm tra bảng thống kê cốt thép trên AutoCAD tránh sai sót khi làm dự toán</a></h2>
+          <p>Cách tính nhanh trọng lượng riêng cốt thép theo đường kính (0.00617 × d²), kiểm tra lỗi nhập sai chiều dài thanh > 11.7m và quy đổi ra số lượng cây thép đặt hàng.</p>
         </div>
         <div style="display: flex; justify-content: space-between; align-items: center; padding-top: 10px; border-top: 1px solid #f1f5f9;">
           <span style="font-size: 0.8rem; color: #64748b;">⏱ 5 phút đọc</span>
-          <a href="/blog/huong-dan-nap-lisp-autocad.html" class="post-read-btn">Đọc chi tiết &rarr;</a>
+          <a href="/blog/meo-kiem-tra-bang-thong-ke-thep-autocad.html" class="post-read-btn">Đọc chi tiết &rarr;</a>
         </div>
       </article>
 
       <article class="post-card">
         <div>
-          <span class="post-tag">In ấn & Xuất bản vẽ</span>
-          <h2><a href="/blog/in-hang-loat-autocad-sang-pdf.html" style="color: inherit; text-decoration: none;">Cách in hàng loạt nhiều bản vẽ AutoCAD sang PDF nhanh, chuẩn khung tên</a></h2>
-          <p>So sánh 3 cách in nhiều bản vẽ trong AutoCAD: dùng lệnh Plot thủ công, lệnh Publish (Batch Plot) có sẵn và tự động bắt khung tên Block/Polyline bằng Lisp.</p>
+          <a href="/blog/kinh-nghiem-boc-tach-thep-san.html"><img src="/images/blog/thep-san-2-lop.jpg" alt="Kinh nghiệm tính khối lượng cốt thép Sàn (thép lớp dưới, thép mũ và thép chân chó)" class="post-thumb"></a>
+          <span class="post-tag">Bóc tách Cốt thép</span>
+          <h2><a href="/blog/kinh-nghiem-boc-tach-thep-san.html" style="color: inherit; text-decoration: none;">Kinh nghiệm tính khối lượng cốt thép Sàn (thép lớp dưới, thép mũ và thép chân chó)</a></h2>
+          <p>Hướng dẫn cách bóc tách thép sàn 2 lớp chuẩn xác: xác định chiều dài neo thép lớp dưới vào dầm, vùng thép mũ lớp trên L/4, trừ lỗ mở cầu thang và tính thép chân chó.</p>
         </div>
         <div style="display: flex; justify-content: space-between; align-items: center; padding-top: 10px; border-top: 1px solid #f1f5f9;">
           <span style="font-size: 0.8rem; color: #64748b;">⏱ 6 phút đọc</span>
-          <a href="/blog/in-hang-loat-autocad-sang-pdf.html" class="post-read-btn">Đọc chi tiết &rarr;</a>
+          <a href="/blog/kinh-nghiem-boc-tach-thep-san.html" class="post-read-btn">Đọc chi tiết &rarr;</a>
         </div>
       </article>
 
       <article class="post-card">
         <div>
-          <span class="post-tag">Thủ thuật AutoCAD</span>
-          <h2><a href="/blog/lenh-tat-autocad-xay-dung.html" style="color: inherit; text-decoration: none;">Tổng hợp 35+ lệnh tắt AutoCAD hay dùng nhất cho kỹ sư Xây dựng & Kiến trúc</a></h2>
-          <p>Bảng tra cứu nhanh các lệnh vẽ, hiệu chỉnh, đo kích thước, quản lý Layer chuẩn trong AutoCAD và hướng dẫn tùy biến file acad.pgp để vẽ nhanh bằng tay trái.</p>
+          <a href="/blog/kinh-nghiem-boc-tach-thep-cot-dam.html"><img src="/images/blog/thep-dam-cot.jpg" alt="Hướng dẫn bóc tách cốt thép Cột & Dầm: Cách tính nối chồng, neo thép và cốt đai" class="post-thumb"></a>
+          <span class="post-tag">Bóc tách Cốt thép</span>
+          <h2><a href="/blog/kinh-nghiem-boc-tach-thep-cot-dam.html" style="color: inherit; text-decoration: none;">Hướng dẫn bóc tách cốt thép Cột & Dầm: Cách tính nối chồng, neo thép và cốt đai</a></h2>
+          <p>Kinh nghiệm bóc tách thép chủ dọc, thép gia cường gối/nhịp dầm, tính nối chồng 30D–40D và chia vùng bố trí thép đai dày/thưa chuẩn hồ sơ thi công.</p>
         </div>
         <div style="display: flex; justify-content: space-between; align-items: center; padding-top: 10px; border-top: 1px solid #f1f5f9;">
           <span style="font-size: 0.8rem; color: #64748b;">⏱ 7 phút đọc</span>
-          <a href="/blog/lenh-tat-autocad-xay-dung.html" class="post-read-btn">Đọc chi tiết &rarr;</a>
+          <a href="/blog/kinh-nghiem-boc-tach-thep-cot-dam.html" class="post-read-btn">Đọc chi tiết &rarr;</a>
         </div>
       </article>
 
       <article class="post-card">
         <div>
-          <span class="post-tag">Tối ưu hiệu năng</span>
-          <h2><a href="/blog/lam-nhe-file-autocad-het-lag.html" style="color: inherit; text-decoration: none;">Cách làm nhẹ file AutoCAD bị giật lag, nặng hàng chục MB chỉ trong 2 phút</a></h2>
-          <p>Hướng dẫn dọn rác bản vẽ AutoCAD bằng lệnh PURGE, -PURGE Regapps, OVERKILL xóa nét trùng và xử lý lỗi file chứa quá nhiều DGN Linetypes.</p>
-        </div>
-        <div style="display: flex; justify-content: space-between; align-items: center; padding-top: 10px; border-top: 1px solid #f1f5f9;">
-          <span style="font-size: 0.8rem; color: #64748b;">⏱ 5 phút đọc</span>
-          <a href="/blog/lam-nhe-file-autocad-het-lag.html" class="post-read-btn">Đọc chi tiết &rarr;</a>
-        </div>
-      </article>
-
-      <article class="post-card">
-        <div>
-          <span class="post-tag">Tiêu chuẩn bản vẽ</span>
-          <h2><a href="/blog/thiet-lap-layer-dim-text-tcvn.html" style="color: inherit; text-decoration: none;">Hướng dẫn thiết lập Layer, Dim, Text theo tỷ lệ bản vẽ chuẩn TCVN</a></h2>
-          <p>Cách tính chiều cao chữ, thông số Dimstyle chuẩn cho bản vẽ tỷ lệ 1/100, 1/50, 1/200, 1/20 khi vẽ trên Model Space để in ra giấy A3/A4 luôn đều và đẹp.</p>
+          <a href="/blog/kinh-nghiem-boc-tach-thep-mong.html"><img src="/images/blog/thep-mong-don.jpg" alt="Kinh nghiệm bóc tách khối lượng cốt thép móng đơn, móng băng chuẩn xác không bị thiếu" class="post-thumb"></a>
+          <span class="post-tag">Bóc tách Cốt thép</span>
+          <h2><a href="/blog/kinh-nghiem-boc-tach-thep-mong.html" style="color: inherit; text-decoration: none;">Kinh nghiệm bóc tách khối lượng cốt thép móng đơn, móng băng chuẩn xác không bị thiếu</a></h2>
+          <p>Hướng dẫn cách trừ lớp bê tông bảo vệ đáy móng, tính chiều dài bẻ mỏ neo 90 độ, thép chờ cổ cột và thép giằng móng tránh hao hụt khi lập dự toán.</p>
         </div>
         <div style="display: flex; justify-content: space-between; align-items: center; padding-top: 10px; border-top: 1px solid #f1f5f9;">
           <span style="font-size: 0.8rem; color: #64748b;">⏱ 6 phút đọc</span>
-          <a href="/blog/thiet-lap-layer-dim-text-tcvn.html" class="post-read-btn">Đọc chi tiết &rarr;</a>
+          <a href="/blog/kinh-nghiem-boc-tach-thep-mong.html" class="post-read-btn">Đọc chi tiết &rarr;</a>
         </div>
       </article>
 
       <article class="post-card">
         <div>
+          
+          <span class="post-tag">Khắc phục lỗi CAD</span>
+          <h2><a href="/blog/xu-ly-loi-ban-ve-nova-tdt-ads.html" style="color: inherit; text-decoration: none;">Cách xử lý lỗi mất font, lỗi đường dẫn khi nhận file CAD từ Nova, TDT Solution, ADS Civil</a></h2>
+          <p>Giải thích vì sao file CAD xuất từ phần mềm thiết kế đường/san nền (Nova, TDT, ADS) hay dính đường dẫn C:\Program Files và cách xử lý sạch sẽ khi gửi cho máy khác.</p>
+        </div>
+        <div style="display: flex; justify-content: space-between; align-items: center; padding-top: 10px; border-top: 1px solid #f1f5f9;">
+          <span style="font-size: 0.8rem; color: #64748b;">⏱ 5 phút đọc</span>
+          <a href="/blog/xu-ly-loi-ban-ve-nova-tdt-ads.html" class="post-read-btn">Đọc chi tiết &rarr;</a>
+        </div>
+      </article>
+
+      <article class="post-card">
+        <div>
+          
           <span class="post-tag">Kỹ thuật Xây dựng</span>
           <h2><a href="/blog/tinh-cao-do-do-doc-autocad.html" style="color: inherit; text-decoration: none;">Hướng dẫn ghi ký hiệu cao độ, tính độ dốc & san nền nhanh trong AutoCAD</a></h2>
           <p>Cách xác định cao độ chuẩn ±0.000, công thức tính cao độ theo độ dốc mái/đường và mẹo tự động điền cao độ bằng Block thuộc tính hoặc Lisp chuyên dụng.</p>
@@ -160,13 +158,79 @@
 
       <article class="post-card">
         <div>
-          <span class="post-tag">Khắc phục lỗi CAD</span>
-          <h2><a href="/blog/xu-ly-loi-ban-ve-nova-tdt-ads.html" style="color: inherit; text-decoration: none;">Cách xử lý lỗi mất font, lỗi đường dẫn khi nhận file CAD từ Nova, TDT Solution, ADS Civil</a></h2>
-          <p>Giải thích vì sao file CAD xuất từ phần mềm thiết kế đường/san nền (Nova, TDT, ADS) hay dính đường dẫn C:\Program Files và cách xử lý sạch sẽ khi gửi cho máy khác.</p>
+          
+          <span class="post-tag">Tiêu chuẩn bản vẽ</span>
+          <h2><a href="/blog/thiet-lap-layer-dim-text-tcvn.html" style="color: inherit; text-decoration: none;">Hướng dẫn thiết lập Layer, Dim, Text theo tỷ lệ bản vẽ chuẩn TCVN</a></h2>
+          <p>Cách tính chiều cao chữ, thông số Dimstyle chuẩn cho bản vẽ tỷ lệ 1/100, 1/50, 1/200, 1/20 khi vẽ trên Model Space để in ra giấy A3/A4 luôn đều và đẹp.</p>
+        </div>
+        <div style="display: flex; justify-content: space-between; align-items: center; padding-top: 10px; border-top: 1px solid #f1f5f9;">
+          <span style="font-size: 0.8rem; color: #64748b;">⏱ 6 phút đọc</span>
+          <a href="/blog/thiet-lap-layer-dim-text-tcvn.html" class="post-read-btn">Đọc chi tiết &rarr;</a>
+        </div>
+      </article>
+
+      <article class="post-card">
+        <div>
+          
+          <span class="post-tag">Tối ưu hiệu năng</span>
+          <h2><a href="/blog/lam-nhe-file-autocad-het-lag.html" style="color: inherit; text-decoration: none;">Cách làm nhẹ file AutoCAD bị giật lag, nặng hàng chục MB chỉ trong 2 phút</a></h2>
+          <p>Hướng dẫn dọn rác bản vẽ AutoCAD bằng lệnh PURGE, -PURGE Regapps, OVERKILL xóa nét trùng và xử lý lỗi file chứa quá nhiều DGN Linetypes.</p>
         </div>
         <div style="display: flex; justify-content: space-between; align-items: center; padding-top: 10px; border-top: 1px solid #f1f5f9;">
           <span style="font-size: 0.8rem; color: #64748b;">⏱ 5 phút đọc</span>
-          <a href="/blog/xu-ly-loi-ban-ve-nova-tdt-ads.html" class="post-read-btn">Đọc chi tiết &rarr;</a>
+          <a href="/blog/lam-nhe-file-autocad-het-lag.html" class="post-read-btn">Đọc chi tiết &rarr;</a>
+        </div>
+      </article>
+
+      <article class="post-card">
+        <div>
+          
+          <span class="post-tag">Thủ thuật AutoCAD</span>
+          <h2><a href="/blog/lenh-tat-autocad-xay-dung.html" style="color: inherit; text-decoration: none;">Tổng hợp 35+ lệnh tắt AutoCAD hay dùng nhất cho kỹ sư Xây dựng & Kiến trúc</a></h2>
+          <p>Bảng tra cứu nhanh các lệnh vẽ, hiệu chỉnh, đo kích thước, quản lý Layer chuẩn trong AutoCAD và hướng dẫn tùy biến file acad.pgp để vẽ nhanh bằng tay trái.</p>
+        </div>
+        <div style="display: flex; justify-content: space-between; align-items: center; padding-top: 10px; border-top: 1px solid #f1f5f9;">
+          <span style="font-size: 0.8rem; color: #64748b;">⏱ 7 phút đọc</span>
+          <a href="/blog/lenh-tat-autocad-xay-dung.html" class="post-read-btn">Đọc chi tiết &rarr;</a>
+        </div>
+      </article>
+
+      <article class="post-card">
+        <div>
+          
+          <span class="post-tag">In ấn & Xuất bản vẽ</span>
+          <h2><a href="/blog/in-hang-loat-autocad-sang-pdf.html" style="color: inherit; text-decoration: none;">Cách in hàng loạt nhiều bản vẽ AutoCAD sang PDF nhanh, chuẩn khung tên</a></h2>
+          <p>So sánh 3 cách in nhiều bản vẽ trong AutoCAD: dùng lệnh Plot thủ công, lệnh Publish (Batch Plot) có sẵn và tự động bắt khung tên Block/Polyline bằng Lisp.</p>
+        </div>
+        <div style="display: flex; justify-content: space-between; align-items: center; padding-top: 10px; border-top: 1px solid #f1f5f9;">
+          <span style="font-size: 0.8rem; color: #64748b;">⏱ 6 phút đọc</span>
+          <a href="/blog/in-hang-loat-autocad-sang-pdf.html" class="post-read-btn">Đọc chi tiết &rarr;</a>
+        </div>
+      </article>
+
+      <article class="post-card">
+        <div>
+          
+          <span class="post-tag">LispCAD & Tự động hóa</span>
+          <h2><a href="/blog/huong-dan-nap-lisp-autocad.html" style="color: inherit; text-decoration: none;">Hướng dẫn nạp Lisp vào AutoCAD (APPLOAD & Startup Suite) không bị lỗi</a></h2>
+          <p>Cách load file .LSP, .FAS, .VLX vào AutoCAD 2007–2027 chỉ 1 lần dùng mãi mãi qua Startup Suite, kèm cách xử lý lỗi LOAD failed và bảo mật Trusted Locations.</p>
+        </div>
+        <div style="display: flex; justify-content: space-between; align-items: center; padding-top: 10px; border-top: 1px solid #f1f5f9;">
+          <span style="font-size: 0.8rem; color: #64748b;">⏱ 5 phút đọc</span>
+          <a href="/blog/huong-dan-nap-lisp-autocad.html" class="post-read-btn">Đọc chi tiết &rarr;</a>
+        </div>
+      </article>
+
+      <article class="post-card">
+        <div>
+          
+          <span class="post-tag">Font chữ & Hiển thị</span>
+          <h2><a href="/blog/sua-loi-font-autocad.html" style="color: inherit; text-decoration: none;">Cách sửa lỗi font chữ AutoCAD (TCVN3, VNI, Unicode) triệt để từ A–Z</a></h2>
+          <p>Hướng dẫn phân biệt nguyên nhân lỗi font .SHX và .TTF trong AutoCAD, cách cài đặt font chuẩn vào hệ thống và chuyển đổi bảng mã TCVN3, VNI sang Unicode nhanh chóng.</p>
+        </div>
+        <div style="display: flex; justify-content: space-between; align-items: center; padding-top: 10px; border-top: 1px solid #f1f5f9;">
+          <span style="font-size: 0.8rem; color: #64748b;">⏱ 6 phút đọc</span>
+          <a href="/blog/sua-loi-font-autocad.html" class="post-read-btn">Đọc chi tiết &rarr;</a>
         </div>
       </article>
     </div>
