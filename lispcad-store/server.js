@@ -477,11 +477,108 @@ app.get("/api/fonts", (req, res) => {
   return res.redirect(302, cdnUrl);
 });
 
-// Lấy mật khẩu mở khóa tài liệu miễn phí sau khi đếm ngược 30s trên Blog
+// Lấy mật khẩu mở khóa / link tải tài liệu miễn phí sau khi đếm ngược 30s trên Blog
+function getDefaultLibraryPost() {
+  return {
+    id: "post_thu_vien_cad_1800",
+    slug: "share-thu-vien-cad-kien-truc-noi-that-1800-block",
+    tag: "Thư viện CAD",
+    title: "Share Full Thư Viện CAD Kiến Trúc & Nội Thất Đầy Đủ (1.800+ Block Chuẩn Tỷ Lệ)",
+    desc: "Tổng hợp bộ thư viện AutoCAD hơn 1.800 block thiết kế mặt bằng: bàn ghế sofa, giường tủ, thiết bị WC TOTO/INAX, thiết bị bếp, cửa đi và cây xanh xe cộ.",
+    images: [
+      "/images/blog/thu-vien-cad-noi-that.jpg",
+      "/images/blog/thu-vien-cad-wc-bep.jpg",
+      "/images/blog/thu-vien-cad-cay-xe.jpg"
+    ],
+    content: `<p>Bộ thư viện CAD chuẩn tỷ lệ giúp kiến trúc sư, kỹ sư và sinh viên rút ngắn tối đa thời gian dàn mặt bằng kiến trúc, nội thất và cảnh quan thay vì phải ngồi vẽ lại từng vật dụng từ đầu.</p>
+<h2>1. Tổng quan bộ Thư Viện CAD (1.834 Block)</h2>
+<p>File <strong>THU_VIEN_CAD.dwg</strong> (dung lượng ~19 MB, tương thích AutoCAD 2007 trở lên) được phân khu cực kỳ khoa học theo từng nhóm hạng mục, giúp bạn chỉ cần mở lên, copy (<code>Ctrl+C</code>) và dán (<code>Ctrl+V</code>) sang bản vẽ của mình:</p>
+<ul>
+  <li><strong>Nội thất Bàn Ghế &amp; Phòng Họp:</strong> Đầy đủ các mẫu sofa phòng khách, bàn ăn 4–8 ghế, bàn làm việc, cụm bàn phòng họp chung.</li>
+  <li><strong>Giường Ngủ &amp; Tủ Quần Áo:</strong> Giường đơn, giường đôi (1600x2000, 1800x2000, 1900x1600), tab đầu giường, tủ âm tường.</li>
+  <li><strong>Thiết Bị Vệ Sinh (WC):</strong> Rất nhiều mẫu bồn cầu, chậu rửa lavabo, bồn tắm nằm/đứng của các hãng phổ biến như <strong>TOTO, INAX, NIKKO</strong>.</li>
+  <li><strong>Thiết Bị Bếp &amp; Cửa:</strong> Chậu rửa đôi, bếp nấu, máy hút mùi, tủ lạnh, cùng hệ thống block cửa đi 1–4 cánh, cửa sổ mặt bằng và mặt đứng.</li>
+  <li><strong>Cây Xanh &amp; Xe Cộ Công Trình:</strong> Cây cảnh mặt bằng/mặt đứng, tiểu cảnh, ô tô con, xe tải và cả xe đổ bê tông phục vụ bản vẽ tổng mặt bằng thi công.</li>
+</ul>
+<h2>2. Hướng dẫn sử dụng thư viện hiệu quả</h2>
+<ol>
+  <li>Mở file <code>THU_VIEN_CAD.dwg</code> bằng AutoCAD (nếu thấy font chữ tiêu đề bị lỗi nhẹ do máy chưa có font VNI, bạn chỉ cần dùng các block hình vẽ bình thường hoặc chạy lệnh <code>CFIX</code>).</li>
+  <li>Kiểm tra đơn vị bản vẽ đích (mm hoặc m) để Scale tỷ lệ block cho khớp trước khi đặt vào mặt bằng.</li>
+  <li>Nên dùng lệnh <code>PU</code> (Purge) sau khi copy block sang file thiết kế chính để bản vẽ luôn nhẹ và sạch Layer.</li>
+</ol>`,
+    downloadUrl: "",
+    unlockPass: "",
+    date: "01/12/2026",
+    readTime: "4 phút đọc",
+    isActive: true,
+    createdAt: "2026-12-01T11:30:00.000Z"
+  };
+}
+
+function ensureBlogPosts(db) {
+  if (!Array.isArray(db.blogPosts)) db.blogPosts = [];
+  if (db.blogPosts.length === 0) {
+    db.blogPosts.push(getDefaultLibraryPost());
+  }
+  return db.blogPosts;
+}
+
+app.get("/api/public/blog-posts", (req, res) => {
+  const db = readDb();
+  const posts = ensureBlogPosts(db)
+    .filter(p => p && p.isActive !== false)
+    .map(p => ({
+      id: p.id,
+      slug: p.slug,
+      tag: p.tag || "Kiến thức AutoCAD",
+      title: p.title,
+      desc: p.desc || "",
+      images: Array.isArray(p.images) ? p.images : (p.image ? [p.image] : []),
+      hasDownloadLink: Boolean((p.downloadUrl || "").trim()),
+      date: p.date || "01/12/2026",
+      readTime: p.readTime || "4 phút đọc"
+    }));
+  res.json({ ok: true, posts });
+});
+
+app.get("/api/public/blog-post/:slug", (req, res) => {
+  const db = readDb();
+  const slug = String(req.params.slug || "").trim();
+  const post = ensureBlogPosts(db).find(p => (p.slug === slug || p.id === slug) && p.isActive !== false);
+  if (!post) return res.status(404).json({ error: "Không tìm thấy bài viết" });
+  res.json({
+    ok: true,
+    post: {
+      id: post.id,
+      slug: post.slug,
+      tag: post.tag || "Kiến thức AutoCAD",
+      title: post.title,
+      desc: post.desc || "",
+      content: post.content || "",
+      images: Array.isArray(post.images) ? post.images : (post.image ? [post.image] : []),
+      hasDownloadLink: Boolean((post.downloadUrl || "").trim()),
+      date: post.date || "01/12/2026",
+      readTime: post.readTime || "4 phút đọc"
+    }
+  });
+});
+
 app.get("/api/public/blog-pass", (req, res) => {
   const db = readDb();
-  const pass = (db.paymentSettings && db.paymentSettings.freeDocPass) || "T8cK3wH9nQ5x";
-  return res.json({ ok: true, pass });
+  const slug = String(req.query.slug || "").trim();
+  const defaultPass = (db.paymentSettings && db.paymentSettings.freeDocPass) || "T8cK3wH9nQ5x";
+  if (slug) {
+    const post = ensureBlogPosts(db).find(p => p.slug === slug || p.id === slug);
+    if (post) {
+      const dl = (post.downloadUrl || "").trim();
+      if (dl) {
+        return res.json({ ok: true, mode: "download", downloadUrl: dl });
+      }
+      const postPass = (post.unlockPass || "").trim() || defaultPass;
+      return res.json({ ok: true, mode: "password", pass: postPass });
+    }
+  }
+  return res.json({ ok: true, mode: "password", pass: defaultPass });
 });
 
 // Lấy thông tin cửa hàng & danh sách LispCAD đang bán
@@ -1136,6 +1233,8 @@ app.get("/api/admin/data", requireAdmin, (req, res) => {
     lessons: db.lessons || [],
     users: db.users || [],
     coupons: db.coupons || [],
+    blogPosts: ensureBlogPosts(db),
+    freeDocPass: (db.paymentSettings && db.paymentSettings.freeDocPass) || "T8cK3wH9nQ5x",
     visitStats: db.visitStats || { totalViews: 0, daily: {} },
     todayKey: getVnDateKey(0),
     yesterdayKey: getVnDateKey(-1)
@@ -1850,6 +1949,97 @@ app.delete("/api/admin/order/:orderCode", requireAdmin, (req, res) => {
   db.orders = db.orders.filter(o => o.orderCode !== orderCode);
   writeDb(db);
   res.json({ success: true });
+});
+
+// ==========================================
+// QUẢN LÝ BÀI VIẾT BLOG & TÀI LIỆU MIỄN PHÍ
+// ==========================================
+function slugifyTitle(str) {
+  return String(str || "bai-viet")
+    .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .replace(/đ/g, "d").replace(/Đ/g, "D")
+    .toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || ("bai-viet-" + Date.now());
+}
+
+app.post("/api/admin/blog-post", requireAdmin, upload.fields([
+  { name: "imageFiles", maxCount: 10 }
+]), (req, res) => {
+  const db = readDb();
+  const posts = ensureBlogPosts(db);
+  const { id, title, tag, desc, content, downloadUrl, unlockPass, readTime, isActive, existingImages, imageUrls } = req.body;
+
+  let post = posts.find(p => p.id === id);
+  const isNew = !post;
+  if (!post) {
+    post = {
+      id: id || ("post_" + Date.now()),
+      createdAt: new Date().toISOString()
+    };
+  }
+
+  post.title = (title || "Bài viết mới").trim();
+  post.tag = (tag || "Kiến thức AutoCAD").trim();
+  post.desc = (desc || "").trim();
+  post.content = content || "";
+  post.downloadUrl = (downloadUrl || "").trim();
+  post.unlockPass = (unlockPass || "").trim();
+  post.readTime = (readTime || "5 phút đọc").trim();
+  post.isActive = isActive !== "false" && isActive !== false;
+  if (!post.date) {
+    const d = new Date();
+    post.date = `${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")}/${d.getFullYear()}`;
+  }
+  if (!post.slug) {
+    let baseSlug = slugifyTitle(post.title);
+    if (posts.some(p => p.id !== post.id && p.slug === baseSlug)) {
+      baseSlug += "-" + Date.now().toString().slice(-4);
+    }
+    post.slug = baseSlug;
+  }
+
+  let parsedExisting = [];
+  try {
+    if (existingImages) parsedExisting = JSON.parse(existingImages);
+  } catch (_) { parsedExisting = []; }
+  if (!Array.isArray(parsedExisting)) parsedExisting = [];
+
+  const uploaded = [];
+  if (req.files && req.files.imageFiles) {
+    const fls = Array.isArray(req.files.imageFiles) ? req.files.imageFiles : [req.files.imageFiles];
+    fls.forEach(f => {
+      uploaded.push(`/uploads/${f.filename}`);
+      persistFileToMongo(f);
+    });
+  }
+
+  const manualUrls = String(imageUrls || "")
+    .split(/[\n,]+/)
+    .map(s => s.trim())
+    .filter(Boolean);
+
+  post.images = [...new Set([...parsedExisting, ...uploaded, ...manualUrls])];
+
+  if (isNew) posts.unshift(post);
+  writeDb(db);
+  res.json({ success: true, post });
+});
+
+app.delete("/api/admin/blog-post/:id", requireAdmin, (req, res) => {
+  const db = readDb();
+  const posts = ensureBlogPosts(db);
+  db.blogPosts = posts.filter(p => p.id !== req.params.id);
+  writeDb(db);
+  res.json({ success: true });
+});
+
+app.post("/api/admin/free-doc-pass", requireAdmin, (req, res) => {
+  const db = readDb();
+  const nextPass = String((req.body && req.body.freeDocPass) || "").trim();
+  if (!nextPass) return res.status(400).json({ error: "Vui lòng nhập mật khẩu hợp lệ" });
+  if (!db.paymentSettings) db.paymentSettings = {};
+  db.paymentSettings.freeDocPass = nextPass;
+  writeDb(db);
+  res.json({ success: true, freeDocPass: nextPass });
 });
 
 // ==========================================

@@ -289,6 +289,7 @@
         <button class="tab-btn" onclick="switchTab('tab-students')">👥 Quản Lý Học Viên</button>
         <button class="tab-btn" id="tab-btn-orders" onclick="switchTab('tab-orders')">📑 Danh Sách Đơn Hàng</button>
         <button class="tab-btn" onclick="switchTab('tab-coupons')">🎟️ Mã Giảm Giá</button>
+        <button class="tab-btn" onclick="switchTab('tab-blog')">📝 Quản Lý Bài Viết Blog</button>
         <button class="tab-btn" onclick="switchTab('tab-password')">🔒 Đổi Mật Khẩu</button>
       </div>
 
@@ -659,6 +660,98 @@
       </div>
 
       <!-- TAB 4: ĐỔI MẬT KHẨU ADMIN -->
+      <!-- TAB QUẢN LÝ BÀI VIẾT BLOG & TÀI LIỆU MIỄN PHÍ -->
+      <div id="tab-blog" class="panel">
+        <div class="admin-card" style="margin-bottom: 18px;">
+          <h3 style="margin-bottom: 8px; color: var(--accent-cyan);">🔐 Mật Khẩu Chung Tài Liệu Miễn Phí (30s)</h3>
+          <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center;">
+            <input type="text" id="admin-free-doc-pass" value="T8cK3wH9nQ5x" style="max-width: 260px; padding: 9px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-weight: 800; font-family: Consolas, monospace; letter-spacing: 1px;">
+            <button type="button" class="btn-buy" style="padding: 9px 16px; width: auto;" onclick="saveFreeDocPass()">💾 Lưu Mật Khẩu Chung</button>
+            <span style="font-size: 0.84rem; color: var(--text-muted);">Áp dụng cho các bài viết không gắn link Google Drive và không đặt mật mã riêng.</span>
+          </div>
+        </div>
+
+        <div class="admin-card">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px;">
+            <h3 style="margin: 0; color: var(--accent-cyan);" id="blog-form-title">📝 Thêm / Sửa Bài Viết Kiến Thức AutoCAD</h3>
+            <button type="button" onclick="resetBlogForm()" style="background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; border-radius: 8px; padding: 6px 12px; font-weight: 700; cursor: pointer;">+ Tạo Bài Mới</button>
+          </div>
+
+          <form id="blog-post-form" onsubmit="saveBlogPostAdmin(event)" style="background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px; padding: 16px; margin-bottom: 22px;">
+            <input type="hidden" id="blog-post-id">
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px;">
+              <div class="form-group" style="margin: 0; grid-column: 1 / -1;">
+                <label for="blog-title">Tiêu đề bài viết (*)</label>
+                <input type="text" id="blog-title" required placeholder="VD: Share Full Thư Viện CAD Nội Thất 1.800+ Block">
+              </div>
+              <div class="form-group" style="margin: 0;">
+                <label for="blog-tag">Chuyên mục / Tag</label>
+                <input type="text" id="blog-tag" value="Thư viện CAD" placeholder="VD: Thư viện CAD, Bóc tách Cốt thép...">
+              </div>
+              <div class="form-group" style="margin: 0;">
+                <label for="blog-readtime">Thời gian đọc</label>
+                <input type="text" id="blog-readtime" value="5 phút đọc" placeholder="VD: 5 phút đọc">
+              </div>
+              <div class="form-group" style="margin: 0;">
+                <label for="blog-active">Trạng thái hiển thị</label>
+                <select id="blog-active" style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #cbd5e1;">
+                  <option value="true">✅ Hiển thị công khai</option>
+                  <option value="false">🙈 Ẩn tạm thời</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group" style="margin-top: 12px;">
+              <label for="blog-desc">Mô tả ngắn (hiện ở thẻ bài viết)</label>
+              <input type="text" id="blog-desc" placeholder="Tóm tắt ngắn gọn nội dung bài viết...">
+            </div>
+
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin-top: 12px; background: #eff6ff; border: 1px solid #bfdbfe; padding: 12px; border-radius: 8px;">
+              <div class="form-group" style="margin: 0;">
+                <label for="blog-download-url">🔗 Link tải file (Google Drive / URL)</label>
+                <input type="text" id="blog-download-url" placeholder="https://drive.google.com/file/d/...">
+                <small style="color: #1e40af; display: block; margin-top: 4px;">• <strong>Có dán link:</strong> Hiện nút Tải 30s → mở link tải (không hiện pass).<br>• <strong>Để trống:</strong> Hiện nút Lấy Pass 30s → hiện mật mã giải nén.</small>
+              </div>
+              <div class="form-group" style="margin: 0;">
+                <label for="blog-unlock-pass">🔑 Mật mã riêng cho bài này (tùy chọn)</label>
+                <input type="text" id="blog-unlock-pass" placeholder="Để trống = dùng mật mã chung (T8cK3wH9nQ5x)">
+              </div>
+            </div>
+
+            <div class="form-group" style="margin-top: 12px;">
+              <label for="blog-image-files">🖼️ Upload ảnh minh họa từ máy (có thể chọn nhiều ảnh)</label>
+              <input type="file" id="blog-image-files" multiple accept="image/*">
+              <div id="blog-existing-images" style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px;"></div>
+              <input type="text" id="blog-image-urls" placeholder="Hoặc dán thêm link ảnh (cách nhau bởi dấu phẩy)" style="margin-top: 8px;">
+            </div>
+
+            <div class="form-group" style="margin-top: 12px;">
+              <label for="blog-content">Nội dung bài viết (viết chữ thường xuống dòng hoặc dùng thẻ HTML)</label>
+              <textarea id="blog-content" rows="8" style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #cbd5e1; font-family: inherit;" placeholder="Nhập nội dung bài viết tại đây..."></textarea>
+            </div>
+
+            <button type="submit" class="btn-buy" style="margin-top: 8px;">💾 Lưu &amp; Đăng Bài Viết</button>
+          </form>
+
+          <h4 style="margin-bottom: 10px; color: #0f172a;">📚 Danh Sách Bài Viết Đang Quản Lý (Admin)</h4>
+          <div style="overflow-x: auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Tiêu đề &amp; Chuyên mục</th>
+                  <th>Kiểu nút 30s</th>
+                  <th>Trạng thái</th>
+                  <th>Thao tác</th>
+                </tr>
+              </thead>
+              <tbody id="admin-blog-list">
+                <tr><td colspan="4" style="text-align: center; color: #64748b;">Đang tải...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
       <div id="tab-password" class="panel">
         <div class="admin-card" style="max-width: 480px;">
           <h3 style="margin-bottom: 16px; color: var(--accent-cyan);">4. Đổi Mật Khẩu Admin</h3>
@@ -1205,6 +1298,7 @@
         renderStudents(globalData.users);
         renderOrders(globalData.orders);
         renderAdminCoupons(globalData.coupons || []);
+        renderAdminBlogPosts(globalData.blogPosts || [], globalData.freeDocPass);
         renderVisitStats(globalData.visitStats, globalData.todayKey, globalData.yesterdayKey);
 
         // Hiển thị học phí khóa học 2D
@@ -2887,6 +2981,144 @@
       } else {
         alert('📲 Để cài App Quản Trị:\n\n• Trên Chrome / Edge máy tính: Bấm biểu tượng "Cài đặt (màn hình có mũi tên)" ở góc phải thanh địa chỉ.\n• Trên Android (Chrome): Bấm menu 3 chấm (⋮) góc trên phải -> chọn "Cài đặt ứng dụng" / "Thêm vào Màn hình chính".');
       }
+    }
+
+    // ==========================================
+    // QUẢN LÝ BÀI VIẾT BLOG & TÀI LIỆU MIỄN PHÍ
+    // ==========================================
+    let currentBlogExistingImages = [];
+
+    function renderAdminBlogPosts(posts, freeDocPass) {
+      const passInput = document.getElementById('admin-free-doc-pass');
+      if (passInput && freeDocPass) passInput.value = freeDocPass;
+      const tbody = document.getElementById('admin-blog-list');
+      if (!tbody) return;
+      if (!posts || posts.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:#64748b;">Chưa có bài viết nào.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = posts.map(p => {
+        const hasDl = Boolean((p.downloadUrl || '').trim());
+        const modeBadge = hasDl
+          ? '<span style="background:#dcfce7;color:#166534;padding:3px 8px;border-radius:6px;font-size:0.78rem;font-weight:700;">📥 Link Google Drive (30s)</span>'
+          : '<span style="background:#fef3c7;color:#92400e;padding:3px 8px;border-radius:6px;font-size:0.78rem;font-weight:700;">🔑 Hiện Mật Mã (30s)</span>';
+        const statusBadge = p.isActive !== false
+          ? '<span style="color:#16a34a;font-weight:700;">✅ Hiển thị</span>'
+          : '<span style="color:#64748b;font-weight:700;">🙈 Đang ẩn</span>';
+        return `
+          <tr>
+            <td>
+              <div style="font-weight:700;color:#0f172a;">${p.title}</div>
+              <div style="font-size:0.78rem;color:#64748b;">${p.tag || 'Kiến thức AutoCAD'} &bull; ${(p.images || []).length} ảnh &bull; ${p.date || ''}</div>
+            </td>
+            <td>${modeBadge}</td>
+            <td>${statusBadge}</td>
+            <td style="white-space:nowrap;">
+              <a href="/post.html?slug=${encodeURIComponent(p.slug)}" target="_blank" style="background:#e0f2fe;color:#0369a1;padding:5px 10px;border-radius:6px;text-decoration:none;font-weight:700;font-size:0.78rem;margin-right:4px;">👁️ Xem</a>
+              <button type="button" onclick="editBlogPostAdmin('${p.id}')" style="background:#fef3c7;color:#92400e;border:none;padding:5px 10px;border-radius:6px;font-weight:700;font-size:0.78rem;cursor:pointer;margin-right:4px;">✏️ Sửa</button>
+              <button type="button" onclick="deleteBlogPostAdmin('${p.id}')" style="background:#fee2e2;color:#dc2626;border:none;padding:5px 10px;border-radius:6px;font-weight:700;font-size:0.78rem;cursor:pointer;">🗑️</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderBlogExistingImages() {
+      const box = document.getElementById('blog-existing-images');
+      if (!box) return;
+      box.innerHTML = currentBlogExistingImages.map((url, idx) => `
+        <div style="position:relative;display:inline-block;border:1px solid #cbd5e1;border-radius:6px;overflow:hidden;">
+          <img src="${url}" style="width:74px;height:52px;object-fit:cover;display:block;">
+          <button type="button" onclick="removeBlogExistingImage(${idx})" style="position:absolute;top:2px;right:2px;background:rgba(220,38,38,0.9);color:#fff;border:none;border-radius:50%;width:18px;height:18px;font-size:11px;cursor:pointer;line-height:1;">×</button>
+        </div>
+      `).join('');
+    }
+
+    function removeBlogExistingImage(idx) {
+      currentBlogExistingImages.splice(idx, 1);
+      renderBlogExistingImages();
+    }
+
+    function resetBlogForm() {
+      document.getElementById('blog-post-id').value = '';
+      document.getElementById('blog-form-title').innerText = '📝 Thêm Bài Viết Mới';
+      document.getElementById('blog-title').value = '';
+      document.getElementById('blog-tag').value = 'Thư viện CAD';
+      document.getElementById('blog-readtime').value = '5 phút đọc';
+      document.getElementById('blog-active').value = 'true';
+      document.getElementById('blog-desc').value = '';
+      document.getElementById('blog-download-url').value = '';
+      document.getElementById('blog-unlock-pass').value = '';
+      document.getElementById('blog-image-files').value = '';
+      document.getElementById('blog-image-urls').value = '';
+      document.getElementById('blog-content').value = '';
+      currentBlogExistingImages = [];
+      renderBlogExistingImages();
+    }
+
+    function editBlogPostAdmin(id) {
+      const post = (globalData.blogPosts || []).find(p => p.id === id);
+      if (!post) return;
+      document.getElementById('blog-post-id').value = post.id;
+      document.getElementById('blog-form-title').innerText = '✏️ Đang Sửa: ' + post.title;
+      document.getElementById('blog-title').value = post.title || '';
+      document.getElementById('blog-tag').value = post.tag || 'Kiến thức AutoCAD';
+      document.getElementById('blog-readtime').value = post.readTime || '5 phút đọc';
+      document.getElementById('blog-active').value = post.isActive === false ? 'false' : 'true';
+      document.getElementById('blog-desc').value = post.desc || '';
+      document.getElementById('blog-download-url').value = post.downloadUrl || '';
+      document.getElementById('blog-unlock-pass').value = post.unlockPass || '';
+      document.getElementById('blog-image-files').value = '';
+      document.getElementById('blog-image-urls').value = '';
+      document.getElementById('blog-content').value = post.content || '';
+      currentBlogExistingImages = Array.isArray(post.images) ? [...post.images] : [];
+      renderBlogExistingImages();
+      document.getElementById('tab-blog').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    async function saveBlogPostAdmin(e) {
+      e.preventDefault();
+      const fd = new FormData();
+      fd.append('id', document.getElementById('blog-post-id').value);
+      fd.append('title', document.getElementById('blog-title').value);
+      fd.append('tag', document.getElementById('blog-tag').value);
+      fd.append('readTime', document.getElementById('blog-readtime').value);
+      fd.append('isActive', document.getElementById('blog-active').value);
+      fd.append('desc', document.getElementById('blog-desc').value);
+      fd.append('downloadUrl', document.getElementById('blog-download-url').value);
+      fd.append('unlockPass', document.getElementById('blog-unlock-pass').value);
+      fd.append('imageUrls', document.getElementById('blog-image-urls').value);
+      fd.append('content', document.getElementById('blog-content').value);
+      fd.append('existingImages', JSON.stringify(currentBlogExistingImages));
+      const files = document.getElementById('blog-image-files').files;
+      for (let i = 0; i < files.length; i++) {
+        fd.append('imageFiles', files[i]);
+      }
+      const res = await fetch('/api/admin/blog-post', { method: 'POST', body: fd });
+      const data = await res.json();
+      if (!res.ok) return alert('❌ ' + (data.error || 'Lỗi lưu bài viết'));
+      alert('✅ Đã lưu bài viết thành công!');
+      resetBlogForm();
+      loadDashboardData();
+    }
+
+    async function deleteBlogPostAdmin(id) {
+      if (!confirm('Bạn chắc chắn muốn xóa bài viết này?')) return;
+      const res = await fetch('/api/admin/blog-post/' + encodeURIComponent(id), { method: 'DELETE' });
+      if (res.ok) loadDashboardData();
+    }
+
+    async function saveFreeDocPass() {
+      const val = document.getElementById('admin-free-doc-pass').value.trim();
+      if (!val) return alert('Vui lòng nhập mật khẩu!');
+      const res = await fetch('/api/admin/free-doc-pass', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ freeDocPass: val })
+      });
+      const data = await res.json();
+      if (res.ok) alert('✅ Đã cập nhật mật khẩu chung thành: ' + data.freeDocPass);
+      else alert('❌ ' + (data.error || 'Lỗi cập nhật'));
     }
 
     // Tự động kiểm tra phiên đăng nhập ban đầu & bật theo dõi yêu cầu gửi Zalo mỗi 15 giây
