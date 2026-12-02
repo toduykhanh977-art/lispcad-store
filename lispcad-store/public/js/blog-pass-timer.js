@@ -48,6 +48,7 @@
         `;
         document.body.appendChild(floatBtn);
       }
+      setup116SingleFileTimers();
       loadRelatedLispCards(opts.ctaUrl || '');
       return;
     }
@@ -218,6 +219,99 @@
     });
 
     loadRelatedLispCards();
+  }
+
+  function setup116SingleFileTimers() {
+    const article = document.getElementById('post-article');
+    if (!article) return;
+    const links = Array.from(article.querySelectorAll('a[href*="drive.google.com"]'));
+    if (links.length === 0) return;
+
+    let activeLink = null;
+    let activeTimer = null;
+    let activeRemaining = 0;
+
+    function showMultiDownloadModal(secLeft) {
+      let modal = document.getElementById('thc-116-limit-modal');
+      if (!modal) {
+        modal = document.createElement('div');
+        modal.id = 'thc-116-limit-modal';
+        modal.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,0.72);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px;';
+        modal.innerHTML = `
+          <div style="background:#ffffff;max-width:440px;width:100%;border-radius:16px;padding:24px 20px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,0.35);border:1px solid #cbd5e1;">
+            <div style="font-size:2rem;margin-bottom:8px;">⏳</div>
+            <h3 style="margin:0 0 10px 0;color:#0f172a;font-size:1.15rem;">Chỉ Tải Lần Lượt Được Từng File!</h3>
+            <p id="thc-116-limit-msg" style="margin:0 0 18px 0;color:#475569;font-size:0.93rem;line-height:1.55;"></p>
+            <a id="thc-116-limit-cta" href="/?search=116%20lisp" style="display:block;background:linear-gradient(135deg,#16a34a 0%,#0284c7 100%);color:#ffffff;text-decoration:none;font-weight:800;font-size:0.95rem;padding:13px 16px;border-radius:10px;box-shadow:0 4px 14px rgba(2,132,199,0.35);margin-bottom:10px;">
+              📥 BẤM VÀO ĐÂY ĐỂ TẢI 116 LISP CÙNG 1 LÚC
+            </a>
+            <button type="button" id="thc-116-limit-close" style="background:#f1f5f9;color:#334155;border:1px solid #cbd5e1;border-radius:8px;padding:8px 18px;font-weight:700;cursor:pointer;font-size:0.88rem;">
+              Đóng để chờ tiếp
+            </button>
+          </div>
+        `;
+        document.body.appendChild(modal);
+        modal.addEventListener('click', function (ev) {
+          if (ev.target === modal) modal.style.display = 'none';
+        });
+        document.getElementById('thc-116-limit-close').addEventListener('click', function () {
+          modal.style.display = 'none';
+        });
+      }
+      const floatBtn = document.getElementById('thc-floating-116-btn');
+      const ctaEl = document.getElementById('thc-116-limit-cta');
+      if (ctaEl && floatBtn) ctaEl.href = floatBtn.href;
+      const msgEl = document.getElementById('thc-116-limit-msg');
+      if (msgEl) {
+        msgEl.innerHTML = 'Bạn đang đếm ngược tải 1 file khác (còn <strong>' + secLeft + ' giây</strong>).<br>Vui lòng chờ hết 15s mới tải được file tiếp theo, <strong>HOẶC</strong> bấm vào nút bên dưới để tải trọn bộ <strong>116 Lisp cùng 1 lúc</strong>!';
+      }
+      modal.style.display = 'flex';
+    }
+
+    links.forEach(function (btn) {
+      btn.dataset.driveUrl = btn.href;
+      btn.removeAttribute('target');
+      btn.href = 'javascript:void(0)';
+
+      btn.addEventListener('click', function (e) {
+        e.preventDefault();
+        if (btn.dataset.unlocked === '1') {
+          window.open(btn.dataset.driveUrl, '_blank', 'noopener,noreferrer');
+          return;
+        }
+        if (activeLink && activeLink !== btn) {
+          showMultiDownloadModal(activeRemaining);
+          return;
+        }
+        if (activeLink === btn) {
+          return;
+        }
+
+        activeLink = btn;
+        activeRemaining = 15;
+        btn.style.background = '#d97706';
+        btn.textContent = '⏳ Chờ ' + activeRemaining + 's...';
+
+        activeTimer = setInterval(function () {
+          if (document.hidden || !document.hasFocus()) {
+            btn.textContent = '⏸ Tạm dừng (' + activeRemaining + 's)';
+            return;
+          }
+          activeRemaining -= 1;
+          if (activeRemaining > 0) {
+            btn.textContent = '⏳ Chờ ' + activeRemaining + 's...';
+            return;
+          }
+          clearInterval(activeTimer);
+          activeTimer = null;
+          activeLink = null;
+          btn.dataset.unlocked = '1';
+          btn.style.background = '#0284c7';
+          btn.textContent = '⬇️ Mở Link Tải';
+          window.open(btn.dataset.driveUrl, '_blank', 'noopener,noreferrer');
+        }, 1000);
+      });
+    });
   }
 
   async function loadRelatedLispCards(custom116Url) {
