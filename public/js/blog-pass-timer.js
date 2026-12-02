@@ -13,19 +13,39 @@
     if (is116Post) {
       host.innerHTML = `<div id="thc-related-lisp-section" style="margin-top: 28px;"></div>`;
       if (!document.getElementById('thc-floating-116-btn')) {
+        if (!document.getElementById('thc-floating-116-style')) {
+          const st = document.createElement('style');
+          st.id = 'thc-floating-116-style';
+          st.textContent = `
+            #thc-floating-116-btn {
+              position: fixed; right: 16px; top: 50%; transform: translateY(-50%);
+              z-index: 999; display: inline-flex; align-items: center; gap: 9px;
+              background: linear-gradient(135deg,#16a34a 0%,#0284c7 100%);
+              color: #ffffff; text-decoration: none; padding: 12px 16px; border-radius: 14px;
+              box-shadow: 0 8px 24px rgba(2,132,199,0.4); border: 2px solid rgba(255,255,255,0.85);
+              transition: transform 0.15s ease;
+            }
+            #thc-floating-116-btn:hover { transform: translateY(-50%) scale(1.04); }
+            @media (max-width: 768px) {
+              #thc-floating-116-btn {
+                top: auto; bottom: 14px; right: 12px; transform: none;
+                padding: 10px 14px; border-radius: 999px;
+              }
+              #thc-floating-116-btn:hover { transform: scale(1.03); }
+            }
+          `;
+          document.head.appendChild(st);
+        }
         const floatBtn = document.createElement('a');
         floatBtn.id = 'thc-floating-116-btn';
         floatBtn.href = opts.ctaUrl || '/?search=116%20lisp';
         floatBtn.innerHTML = `
           <span style="font-size: 1.15rem;">📥</span>
           <span style="display:flex;flex-direction:column;line-height:1.2;text-align:left;">
-            <span style="font-size:0.86rem;font-weight:900;letter-spacing:0.3px;">BẤM TẢI 116 LISP</span>
-            <span style="font-size:0.75rem;font-weight:700;color:#dcfce7;">Ở ĐÂY</span>
+            <span style="font-size:0.84rem;font-weight:900;letter-spacing:0.3px;">BẤM TẢI 116 LISP</span>
+            <span style="font-size:0.72rem;font-weight:700;color:#dcfce7;">Ở ĐÂY</span>
           </span>
         `;
-        floatBtn.style.cssText = 'position:fixed;right:16px;top:50%;transform:translateY(-50%);z-index:999;display:inline-flex;align-items:center;gap:9px;background:linear-gradient(135deg,#16a34a 0%,#0284c7 100%);color:#ffffff;text-decoration:none;padding:12px 16px;border-radius:14px;box-shadow:0 8px 24px rgba(2,132,199,0.4);border:2px solid rgba(255,255,255,0.85);transition:transform 0.15s ease;';
-        floatBtn.onmouseover = function () { floatBtn.style.transform = 'translateY(-50%) scale(1.04)'; };
-        floatBtn.onmouseout = function () { floatBtn.style.transform = 'translateY(-50%)'; };
         document.body.appendChild(floatBtn);
       }
       loadRelatedLispCards(opts.ctaUrl || '');
