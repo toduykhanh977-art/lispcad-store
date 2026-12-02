@@ -690,7 +690,28 @@ app.get("/api/public/store", (req, res) => {
 // ==========================================
 // HỆ THỐNG MÃ GIẢM GIÁ (COUPON / VOUCHER)
 // ==========================================
+function isCouponDead(c, nowMs = Date.now()) {
+  if (!c) return true;
+  if (c.expiresAt) {
+    const expMs = new Date(c.expiresAt).getTime();
+    if (!Number.isNaN(expMs) && nowMs > expMs) return true;
+  }
+  const maxUses = Number(c.maxUses) || 0;
+  const usedCount = Number(c.usedCount) || 0;
+  if (maxUses > 0 && usedCount >= maxUses) return true;
+  return false;
+}
+
+function pruneCoupons(db) {
+  if (!Array.isArray(db.coupons)) return false;
+  const before = db.coupons.length;
+  const nowMs = Date.now();
+  db.coupons = db.coupons.filter(c => !isCouponDead(c, nowMs));
+  return db.coupons.length !== before;
+}
+
 function evaluateCoupon(db, rawCode, originalAmount, cartItems = []) {
+  if (pruneCoupons(db)) writeDb(db);
   const code = String(rawCode || "").trim().toUpperCase();
   if (!code) return { valid: false, message: "Vui lòng nhập mã giảm giá!" };
   const coupon = (db.coupons || []).find(c => String(c.code || "").toUpperCase() === code);
@@ -831,6 +852,7 @@ app.post("/api/public/create-order", (req, res) => {
     totalAmount = check.finalAmount;
     couponProductId = check.coupon.productId ? String(check.coupon.productId) : "";
     check.coupon.usedCount = (Number(check.coupon.usedCount) || 0) + 1;
+    pruneCoupons(db);
   }
 
   // Sinh mã đơn theo Tên khách (không dấu) + 4 số cuối SĐT (VD: TO DUY KHANH + 0329778016 => KHANH8016)
@@ -1308,6 +1330,7 @@ app.post("/api/public/track-visit", (req, res) => {
 // Lấy toàn bộ dữ liệu quản trị
 app.get("/api/admin/data", requireAdmin, (req, res) => {
   const db = readDb();
+  if (pruneCoupons(db)) writeDb(db);
   res.json({
     paymentSettings: db.paymentSettings,
     emailSettings: getEmailConfig(db),
