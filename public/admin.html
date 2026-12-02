@@ -2293,6 +2293,7 @@
       tbody.innerHTML = '';
       const q = (document.getElementById('order-search-input') ? document.getElementById('order-search-input').value : '').trim().toLowerCase();
       const filtered = (orders || []).filter(o => {
+        if (o.status !== 'PAID') return false;
         if (!q) return true;
         return String(o.customerPhone || '').toLowerCase().includes(q)
           || String(o.customerName || '').toLowerCase().includes(q)
@@ -2300,7 +2301,7 @@
           || String(o.productName || '').toLowerCase().includes(q);
       });
       if (filtered.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="10" style="text-align: center; color: var(--text-muted);">${q ? 'Không tìm thấy đơn hàng nào khớp với "' + q + '"' : 'Chưa có đơn hàng nào được tạo.'}</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="10" style="text-align: center; color: var(--text-muted);">${q ? 'Không tìm thấy đơn hàng đã thanh toán nào khớp với "' + q + '"' : 'Chưa có đơn hàng đã thanh toán nào.'}</td></tr>`;
         return;
       }
       filtered.forEach(o => {

@@ -594,6 +594,7 @@ app.get("/api/public/blog-post/:slug", (req, res) => {
       content: post.content || "",
       images: Array.isArray(post.images) ? post.images : (post.image ? [post.image] : []),
       hasDownloadLink: Boolean((post.downloadUrl || "").trim()),
+      ctaUrl: post.slug === "tong-hop-116-lisp-autocad-mien-phi-by-to-duy-khanh" ? (post.downloadUrl || "").trim() : "",
       downloadCount: Number(post.downloadCount) || 0,
       date: post.date || "01/12/2026",
       readTime: post.readTime || "4 phút đọc"

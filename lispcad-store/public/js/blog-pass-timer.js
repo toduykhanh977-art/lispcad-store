@@ -8,6 +8,29 @@
 
     const slug = opts.slug || '';
     const hasDownloadLink = Boolean(opts.hasDownloadLink);
+    const is116Post = slug === 'tong-hop-116-lisp-autocad-mien-phi-by-to-duy-khanh';
+
+    if (is116Post) {
+      host.innerHTML = `<div id="thc-related-lisp-section" style="margin-top: 28px;"></div>`;
+      if (!document.getElementById('thc-floating-116-btn')) {
+        const floatBtn = document.createElement('a');
+        floatBtn.id = 'thc-floating-116-btn';
+        floatBtn.href = opts.ctaUrl || '/?search=116%20lisp';
+        floatBtn.innerHTML = `
+          <span style="font-size: 1.15rem;">📥</span>
+          <span style="display:flex;flex-direction:column;line-height:1.2;text-align:left;">
+            <span style="font-size:0.86rem;font-weight:900;letter-spacing:0.3px;">BẤM TẢI 116 LISP</span>
+            <span style="font-size:0.75rem;font-weight:700;color:#dcfce7;">Ở ĐÂY</span>
+          </span>
+        `;
+        floatBtn.style.cssText = 'position:fixed;right:16px;top:50%;transform:translateY(-50%);z-index:999;display:inline-flex;align-items:center;gap:9px;background:linear-gradient(135deg,#16a34a 0%,#0284c7 100%);color:#ffffff;text-decoration:none;padding:12px 16px;border-radius:14px;box-shadow:0 8px 24px rgba(2,132,199,0.4);border:2px solid rgba(255,255,255,0.85);transition:transform 0.15s ease;';
+        floatBtn.onmouseover = function () { floatBtn.style.transform = 'translateY(-50%) scale(1.04)'; };
+        floatBtn.onmouseout = function () { floatBtn.style.transform = 'translateY(-50%)'; };
+        document.body.appendChild(floatBtn);
+      }
+      loadRelatedLispCards(opts.ctaUrl || '');
+      return;
+    }
 
     const titleText = hasDownloadLink
       ? '📥 Tải Tài Liệu / File CAD Miễn Phí'
@@ -177,7 +200,7 @@
     loadRelatedLispCards();
   }
 
-  async function loadRelatedLispCards() {
+  async function loadRelatedLispCards(custom116Url) {
     const wrap = document.getElementById('thc-related-lisp-section');
     if (!wrap) return;
     try {
@@ -185,6 +208,14 @@
       const data = await res.json();
       const prods = (data && Array.isArray(data.products) ? data.products : [])
         .filter(p => p && p.isActive !== false && p.id !== 'prod_course_2d' && p.category !== 'Khóa học');
+
+      const floatBtn = document.getElementById('thc-floating-116-btn');
+      if (floatBtn && !custom116Url) {
+        const combo116 = prods.find(p => String(p.name || '').toLowerCase().includes('116 lisp'));
+        if (combo116) {
+          floatBtn.href = '/?lisp=' + encodeURIComponent(combo116.id);
+        }
+      }
       if (prods.length === 0) return;
 
       wrap.innerHTML = `
