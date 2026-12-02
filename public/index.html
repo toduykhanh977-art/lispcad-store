@@ -947,6 +947,11 @@
       const doc = allDocuments.find(d => d.id === docId);
       if (!doc) return;
       currentViewingDoc = doc;
+      fetch('/api/public/track-item-view', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ type: 'document', id: docId })
+      }).catch(() => {});
 
       // Tính chính xác: nếu giá > 0 thì là CÓ PHÍ, chỉ khi giá == 0 mới là MIỄN PHÍ
       const priceNum = Math.max(0, Number(doc.price) || 0);
@@ -1642,6 +1647,11 @@
     function openDetailModal(productId) {
       selectedProduct = allProducts.find(p => p.id === productId);
       if (!selectedProduct) return;
+      fetch('/api/public/track-item-view', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ type: 'product', id: productId })
+      }).catch(() => {});
 
       document.getElementById('modal-name').innerText = selectedProduct.name;
       document.getElementById('modal-category').innerText = selectedProduct.category || 'LispCAD';

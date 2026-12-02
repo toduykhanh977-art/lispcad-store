@@ -635,6 +635,36 @@ app.post("/api/public/blog-download-hit", (req, res) => {
   return res.json({ ok: true });
 });
 
+// Ghi nhận lượt xem riêng cho từng Bài viết / LispCAD / Tài liệu (chỉ Admin xem được)
+app.post("/api/public/track-item-view", (req, res) => {
+  const { type, id } = req.body || {};
+  const targetId = String(id || "").trim();
+  if (!targetId) return res.json({ ok: true });
+  const db = readDb();
+  let updated = false;
+  if (type === "blog") {
+    const post = ensureBlogPosts(db).find(p => p.slug === targetId || p.id === targetId);
+    if (post) {
+      post.viewCount = (Number(post.viewCount) || 0) + 1;
+      updated = true;
+    }
+  } else if (type === "product") {
+    const prod = (db.products || []).find(p => p.id === targetId);
+    if (prod) {
+      prod.viewCount = (Number(prod.viewCount) || 0) + 1;
+      updated = true;
+    }
+  } else if (type === "document") {
+    const doc = (db.documents || []).find(d => d.id === targetId);
+    if (doc) {
+      doc.viewCount = (Number(doc.viewCount) || 0) + 1;
+      updated = true;
+    }
+  }
+  if (updated) writeDb(db);
+  return res.json({ ok: true });
+});
+
 // Lấy thông tin cửa hàng & danh sách LispCAD đang bán
 app.get("/api/public/store", (req, res) => {
   const db = readDb();

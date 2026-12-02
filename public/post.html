@@ -120,6 +120,11 @@
         if (window.initThcUnlockWidget) {
           window.initThcUnlockWidget({ slug: p.slug, hasDownloadLink: p.hasDownloadLink, ctaUrl: p.ctaUrl || '' });
         }
+        fetch('/api/public/track-item-view', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ type: 'blog', id: p.slug })
+        }).catch(() => {});
       } catch (e) {
         box.innerHTML = '<p style="color:#dc2626;text-align:center;">Bài viết không tồn tại hoặc đang tạm ẩn. <a href="/blog.html">Quay lại Kiến thức AutoCAD</a></p>';
       }

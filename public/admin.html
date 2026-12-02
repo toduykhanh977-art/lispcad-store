@@ -1561,9 +1561,14 @@
           <td><strong>${p.name}</strong></td>
           <td style="color: #00e676; font-weight: 700;">${Number(p.price).toLocaleString()} đ</td>
           <td>
-            <span style="background: rgba(14, 165, 233, 0.15); color: #38bdf8; padding: 3px 8px; border-radius: 6px; font-size: 0.82rem; font-weight: 700; white-space: nowrap;">
-              📥 ${(Number(p.downloadCount) || 0).toLocaleString()}
-            </span>
+            <div style="display:flex;flex-direction:column;gap:4px;align-items:flex-start;">
+              <span style="background: rgba(14, 165, 233, 0.15); color: #38bdf8; padding: 3px 8px; border-radius: 6px; font-size: 0.82rem; font-weight: 700; white-space: nowrap;">
+                📥 ${(Number(p.downloadCount) || 0).toLocaleString()} lượt tải
+              </span>
+              <span style="background: #f1f5f9; color: #334155; padding: 3px 8px; border-radius: 6px; font-size: 0.78rem; font-weight: 700; white-space: nowrap; border: 1px solid #cbd5e1;">
+                👁️ ${(Number(p.viewCount) || 0).toLocaleString()} lượt xem
+              </span>
+            </div>
           </td>
           <td><code style="color: var(--accent-cyan);">${p.commands || 'N/A'}</code></td>
           <td>${p.downloadType === 'link' ? '<a href="' + p.downloadUrl + '" target="_blank" style="color: var(--accent-cyan);">Đường link</a>' : 'File nội bộ'}</td>
@@ -1878,9 +1883,14 @@
           <td><span style="background: rgba(14, 165, 233, 0.15); color: #38bdf8; padding: 3px 8px; border-radius: 6px; font-size: 0.75rem; border: 1px solid rgba(14, 165, 233, 0.3); font-weight: 600;">${d.category || 'Tài liệu'}</span></td>
           <td>${priceHtml}</td>
           <td>
-            <span style="background: rgba(16, 185, 129, 0.15); color: #34d399; padding: 3px 8px; border-radius: 6px; font-size: 0.82rem; font-weight: 700; white-space: nowrap;">
-              📥 ${(Number(d.downloadCount) || 0).toLocaleString()}
-            </span>
+            <div style="display:flex;flex-direction:column;gap:4px;align-items:flex-start;">
+              <span style="background: rgba(16, 185, 129, 0.15); color: #34d399; padding: 3px 8px; border-radius: 6px; font-size: 0.82rem; font-weight: 700; white-space: nowrap;">
+                📥 ${(Number(d.downloadCount) || 0).toLocaleString()} lượt tải
+              </span>
+              <span style="background: #f1f5f9; color: #334155; padding: 3px 8px; border-radius: 6px; font-size: 0.78rem; font-weight: 700; white-space: nowrap; border: 1px solid #cbd5e1;">
+                👁️ ${(Number(d.viewCount) || 0).toLocaleString()} lượt xem
+              </span>
+            </div>
           </td>
           <td>
             <strong style="color: #f59e0b; display: block; font-size: 0.85rem;">${d.format || 'DWG / ZIP'}</strong>
@@ -3014,7 +3024,7 @@
           <tr>
             <td>
               <div style="font-weight:700;color:#0f172a;">${p.title}</div>
-              <div style="font-size:0.78rem;color:#64748b;">${p.tag || 'Kiến thức AutoCAD'} &bull; ${(p.images || []).length} ảnh &bull; 📥 <strong>${Number(p.downloadCount || 0).toLocaleString()}</strong> lượt tải &bull; ${p.date || ''}</div>
+              <div style="font-size:0.78rem;color:#64748b;">${p.tag || 'Kiến thức AutoCAD'} &bull; ${(p.images || []).length} ảnh &bull; 👁️ <strong>${Number(p.viewCount || 0).toLocaleString()}</strong> lượt xem &bull; 📥 <strong>${Number(p.downloadCount || 0).toLocaleString()}</strong> lượt tải &bull; ${p.date || ''}</div>
             </td>
             <td>${modeBadge}</td>
             <td>${statusBadge}</td>
