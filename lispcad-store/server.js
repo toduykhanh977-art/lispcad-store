@@ -1747,166 +1747,23 @@ function findPdfDriveUrl(doc) {
 }
 
 // ==============================================================
-// API CẮT & XEM TRƯỚC GIỚI HẠN SỐ TRANG CHO FILE PDF (PREVIEW LIMIT)
-// Khách chỉ được xem N trang đầu (hoặc xem hết nếu previewPages === -1)
+// API XEM TRƯỚC PDF ĐÃ TẮT ĐỂ TỐI ƯU BĂNG THÔNG SERVER
 // ==============================================================
-app.get("/api/public/pdf-preview-slice/:docId", async (req, res) => {
-  try {
-    const { docId } = req.params;
-    const db = readDb();
-    const doc = (db.documents || []).find(d => d.id === docId);
-    if (!doc) {
-      return res.status(404).send("Không tìm thấy tài liệu");
-    }
-
-    const { PDFDocument, StandardFonts, rgb } = require("pdf-lib");
-    const isFullPreview = Number(doc.previewPages) === -1;
-    const previewPagesLimit = isFullPreview ? 99999 : Math.max(1, parseInt(doc.previewPages) || 10);
-
-    // Tìm file PDF nguồn
-    let sourceBuffer = null;
-    let foundPath = null;
-
-    if (doc.files && doc.files.length > 0) {
-      const pdfFile = doc.files.find(f => (f.name && f.name.toLowerCase().includes('.pdf')) || (f.url && f.url.toLowerCase().includes('.pdf')));
-      if (pdfFile && pdfFile.url && pdfFile.url.startsWith('/uploads/')) {
-        foundPath = path.join(__dirname, 'public', pdfFile.url);
-      }
-    }
-    if (!foundPath && doc.downloadUrl && doc.downloadUrl.startsWith('/uploads/')) {
-      foundPath = path.join(__dirname, 'public', doc.downloadUrl);
-    }
-
-    if (foundPath && fs.existsSync(foundPath)) {
-      sourceBuffer = fs.readFileSync(foundPath);
-    }
-
-    // Nếu có link Google Drive, tự động tải và cache file PDF thật từ Google Drive
-    if (!sourceBuffer) {
-      const gdriveUrl = findPdfDriveUrl(doc);
-
-      if (gdriveUrl) {
-        const match = gdriveUrl.match(/\/file\/d\/([a-zA-Z0-9_-]+)/) || gdriveUrl.match(/id=([a-zA-Z0-9_-]+)/);
-        if (match && match[1]) {
-          const driveId = match[1];
-          const cachePath = path.join(__dirname, 'public/uploads', `gdrive_${driveId}.pdf`);
-          if (fs.existsSync(cachePath) && fs.statSync(cachePath).size > 1000) {
-            sourceBuffer = fs.readFileSync(cachePath);
-          } else {
-            try {
-              console.log(`[PDF Preview] Đang tự động tải file thật từ Google Drive (ID: ${driveId})...`);
-              const resp = await fetch(`https://drive.google.com/uc?export=download&id=${driveId}`, {
-                headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)' }
-              });
-              if (resp.ok) {
-                const ab = await resp.arrayBuffer();
-                if (ab.byteLength > 1000) {
-                  fs.writeFileSync(cachePath, Buffer.from(ab));
-                  sourceBuffer = Buffer.from(ab);
-                  console.log(`[PDF Preview] Đã tải file PDF thật từ Google Drive (${ab.byteLength} bytes)`);
-                }
-              }
-            } catch (errG) {
-              console.error("[PDF Preview] Lỗi tải từ Google Drive:", errG.message);
-            }
-          }
-        }
-      }
-    }
-
-    // Nếu là file ngoài hoặc chưa có, dùng file 20 trang mẫu tiêu chuẩn
-    const fallbackSamplePath = path.join(__dirname, 'public/uploads/sample_giao_trinh_20_trang.pdf');
-    if (!sourceBuffer && fs.existsSync(fallbackSamplePath)) {
-      sourceBuffer = fs.readFileSync(fallbackSamplePath);
-    }
-
-    if (!sourceBuffer) {
-      return res.status(404).send("Chưa có file PDF cho tài liệu này");
-    }
-
-    // Tiến hành nạp và cắt đúng số trang giới hạn với pdf-lib
-    const srcDoc = await PDFDocument.load(sourceBuffer, { ignoreEncryption: true });
-    const totalPages = srcDoc.getPageCount();
-    const allowedPages = Math.min(previewPagesLimit, totalPages);
-
-    const outDoc = await PDFDocument.create();
-    const pageIndices = Array.from({ length: allowedPages }, (_, i) => i);
-    const copiedPages = await outDoc.copyPages(srcDoc, pageIndices);
-    copiedPages.forEach(p => outDoc.addPage(p));
-
-    // Thêm Trang Khóa Thông Báo (Paywall Lock Page) ở cuối nếu còn các trang chưa mở
-    if (totalPages > allowedPages) {
-      const fontBold = await outDoc.embedFont(StandardFonts.HelveticaBold);
-      const fontRegular = await outDoc.embedFont(StandardFonts.Helvetica);
-
-      const lockPage = outDoc.addPage([595, 842]);
-      lockPage.drawRectangle({ x: 0, y: 0, width: 595, height: 842, color: rgb(0.05, 0.08, 0.14) });
-      lockPage.drawRectangle({ x: 35, y: 35, width: 525, height: 772, borderColor: rgb(0.88, 0.11, 0.28), borderWidth: 2 });
-
-      lockPage.drawText('TIN HOC CLICK - BAN DOC THU GIOI HAN', { x: 65, y: 720, size: 20, font: fontBold, color: rgb(0.22, 0.74, 0.97) });
-      lockPage.drawText('DA XEM HET ' + allowedPages + ' TRANG DOC THU MIEN PHI!', { x: 65, y: 660, size: 18, font: fontBold, color: rgb(0.96, 0.62, 0.04) });
-      lockPage.drawText('Tai lieu goc gom toan bo ' + totalPages + ' trang bai tap & ly thuyet day du.', { x: 65, y: 615, size: 13, font: fontRegular, color: rgb(0.8, 0.85, 0.9) });
-
-      lockPage.drawRectangle({ x: 65, y: 380, width: 465, height: 180, color: rgb(0.08, 0.12, 0.2), borderColor: rgb(0.01, 0.52, 0.78), borderWidth: 1 });
-      lockPage.drawText('HUONG DAN MO KHOA TOAN BO TAI LIEU GOC:', { x: 85, y: 530, size: 13, font: fontBold, color: rgb(1, 1, 1) });
-      lockPage.drawText('1. Quay lai website va bam nut "MUA NGAY (Thanh Toan)"', { x: 95, y: 495, size: 11, font: fontRegular, color: rgb(0.2, 0.9, 0.4) });
-      const priceText = Number(doc.price || 0) > 0 ? Number(doc.price).toLocaleString() + 'd' : '0d (Mien phi)';
-      lockPage.drawText('2. Quet ma VietQR de thanh toan tu dong (Gia: ' + priceText + ')', { x: 95, y: 465, size: 11, font: fontRegular, color: rgb(0.2, 0.9, 0.4) });
-      lockPage.drawText('3. He thong se tu dong mo khoa toan bo file goc de ban tai ve!', { x: 95, y: 435, size: 11, font: fontRegular, color: rgb(0.2, 0.9, 0.4) });
-      lockPage.drawText('Cam on ban da ung ho khoa hoc & tai lieu cua Tin Hoc Click!', { x: 95, y: 405, size: 11, font: fontBold, color: rgb(0.96, 0.62, 0.04) });
-
-      lockPage.drawText('Trang ' + (allowedPages + 1) + ' (Trang Khoa Gioi Han) - Tong so trang goc: ' + totalPages, { x: 65, y: 55, size: 10, font: fontRegular, color: rgb(0.5, 0.5, 0.5) });
-    }
-
-    const slicedPdfBytes = await outDoc.save();
-    res.setHeader("Content-Type", "application/pdf");
-    res.setHeader("Content-Disposition", 'inline; filename="preview_' + doc.id + '.pdf"');
-    res.send(Buffer.from(slicedPdfBytes));
-  } catch (err) {
-    console.error("Lỗi cắt file PDF xem trước:", err);
-    res.status(500).send("Lỗi xử lý file PDF");
-  }
+app.get("/api/public/pdf-preview-slice/:docId", (req, res) => {
+  return res.status(410).send("Chức năng đọc thử PDF trực tiếp đã được tắt.");
 });
 
-// API LẤY THÔNG TIN SỐ TRANG ĐỌC THỬ CỦA TÀI LIỆU (TÍNH TỔNG SỐ TRANG THỰC TẾ)
-app.get("/api/public/pdf-doc-info/:docId", async (req, res) => {
+// API LẤY THÔNG TIN TÀI LIỆU (KHÔNG NẠP FILE PDF ĐỂ TIẾT KIỆM BĂNG THÔNG)
+app.get("/api/public/pdf-doc-info/:docId", (req, res) => {
   try {
     const { docId } = req.params;
     const db = readDb();
     const doc = (db.documents || []).find(d => d.id === docId);
     if (!doc) return res.status(404).json({ error: "Không tìm thấy" });
-
-    let totalPages = 20;
-    try {
-      const { PDFDocument } = require("pdf-lib");
-      let buf = null;
-      const gdriveUrl = findPdfDriveUrl(doc);
-      if (gdriveUrl) {
-        const match = gdriveUrl.match(/\/file\/d\/([a-zA-Z0-9_-]+)/) || gdriveUrl.match(/id=([a-zA-Z0-9_-]+)/);
-        if (match && match[1]) {
-          const cachePath = path.join(__dirname, 'public/uploads', `gdrive_${match[1]}.pdf`);
-          if (fs.existsSync(cachePath)) {
-            buf = fs.readFileSync(cachePath);
-          }
-        }
-      }
-      if (!buf && doc.downloadUrl && doc.downloadUrl.startsWith('/uploads/')) {
-        const p = path.join(__dirname, 'public', doc.downloadUrl);
-        if (fs.existsSync(p)) buf = fs.readFileSync(p);
-      }
-      if (buf) {
-        const d = await PDFDocument.load(buf, { ignoreEncryption: true });
-        totalPages = d.getPageCount();
-      }
-    } catch (e) {}
-
-    const isFullPreview = Number(doc.previewPages) === -1;
-    res.json({
+    return res.json({
       id: doc.id,
       title: doc.title,
-      previewPages: isFullPreview ? -1 : (doc.previewPages || 10),
-      previewAll: isFullPreview,
-      totalPages: totalPages,
+      previewDisabled: true,
       price: doc.price || 0,
       isFree: doc.isFree
     });

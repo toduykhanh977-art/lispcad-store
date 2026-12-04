@@ -7,12 +7,6 @@
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4552616057910500"
      crossorigin="anonymous"></script>
   <link rel="stylesheet" href="style.css">
-  <script src="/js/pdf.min.js"></script>
-  <script>
-    if (typeof pdfjsLib === 'undefined') {
-      document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"><\/script>');
-    }
-  </script>
 </head>
 <body>
   <!-- 1. TOP NAVBAR -->
@@ -1039,70 +1033,11 @@
         ? doc.files 
         : [{ name: doc.title, url: doc.downloadUrl || '', type: doc.downloadType || 'link', size: doc.size || '10 MB' }];
 
-      // Tự động nạp bản xem trước PDF nếu có
-      let defaultPdf = null;
-      if (files && files.length > 0) {
-        defaultPdf = files.find(f => isPdfResource(f.url, f.name, doc.format));
-      }
-      if (!defaultPdf && isPdfResource(doc.downloadUrl, doc.title, doc.format)) {
-        defaultPdf = { url: doc.downloadUrl, name: doc.title };
-      }
-
+      // Đã tắt chức năng đọc thử PDF trực tiếp để tối ưu băng thông server
       const pdfSection = document.getElementById('doc-detail-pdf-section');
       const paywallNotice = document.getElementById('doc-pdf-paywall-notice');
-
-      if (defaultPdf || (doc.format && doc.format.toLowerCase().includes('pdf'))) {
-        const isFullPreview = Number(doc.previewPages) === -1;
-        const previewLimit = isFullPreview ? -1 : (doc.previewPages || 10);
-        currentPdfRawUrl = `/api/public/pdf-preview-slice/${doc.id}`;
-        currentPdfPreviewUrl = `/api/public/pdf-preview-slice/${doc.id}#toolbar=0&navpanes=0`;
-        currentPdfTitle = (defaultPdf && defaultPdf.name) ? defaultPdf.name : doc.title;
-
-        pdfSection.style.display = 'block';
-        const headingEl = document.getElementById('doc-detail-pdf-heading');
-        if (headingEl) {
-          headingEl.innerHTML = isFullPreview
-            ? `📖 Xem Trước PDF: <span style="color: #34d399;">Xem Hết Toàn Bộ Trang</span>`
-            : `📖 Đọc Thử Giới Hạn: <span style="color: #34d399;">${previewLimit} Trang Đầu</span>`;
-        }
-        document.getElementById('doc-detail-pdf-name').innerText = '• ' + currentPdfTitle;
-        const limitBadge = document.getElementById('doc-preview-limit-badge');
-        if (limitBadge) limitBadge.innerText = isFullPreview ? 'Toàn bộ trang' : `${previewLimit} trang`;
-
-        // Banner Paywall bên dưới khung đọc thử:
-        // Nếu có phí và không phải chế độ xem hết: hiện nút MUA NGAY; nếu xem hết hoặc miễn phí: ẩn banner giới hạn trang
-        if (paywallNotice) {
-          if (isPaid && !isFullPreview) {
-            paywallNotice.style.display = 'flex';
-            const priceBadge = document.getElementById('doc-pdf-paywall-price-badge');
-            if (priceBadge) priceBadge.innerText = priceNum.toLocaleString() + 'đ';
-          } else {
-            paywallNotice.style.display = 'none';
-          }
-        }
-
-        // Nạp và hiển thị file PDF bằng Canvas sắc nét
-        loadPdfToCanvas(currentPdfRawUrl);
-
-        // Tải số trang thực tế của file PDF
-        fetch(`/api/public/pdf-doc-info/${doc.id}`)
-          .then(r => r.json())
-          .then(info => {
-            if (info && info.totalPages) {
-              const headingEl = document.getElementById('doc-detail-pdf-heading');
-              if (headingEl) {
-                headingEl.innerHTML = isFullPreview
-                  ? `📖 Xem Trước PDF: <span style="color: #34d399;">Xem Hết Toàn Bộ ${info.totalPages} Trang</span>`
-                  : `📖 Đọc Thử Giới Hạn: <span style="color: #34d399;">${previewLimit} Trang Đầu</span> (File Gốc Gồm Toàn Bộ ${info.totalPages} Trang)`;
-              }
-              const limitBadge = document.getElementById('doc-preview-limit-badge');
-              if (limitBadge) limitBadge.innerText = isFullPreview ? `${info.totalPages} / ${info.totalPages} trang` : `${previewLimit} / ${info.totalPages} trang`;
-            }
-          })
-          .catch(() => {});
-      } else {
-        pdfSection.style.display = 'none';
-      }
+      if (pdfSection) pdfSection.style.display = 'none';
+      if (paywallNotice) paywallNotice.style.display = 'none';
 
       files.forEach((f, idx) => {
         const row = document.createElement('div');
@@ -1112,11 +1047,7 @@
         const icon = (f.name || '').toLowerCase().includes('dwg') ? '📐' : ((f.name || '').toLowerCase().includes('pdf') ? '📄' : '📦');
         const isThisPdf = isPdfResource(f.url, f.name, doc.format);
 
-        const previewButtonHtml = (isThisPdf && f.url)
-          ? `<button type="button" class="btn-preview-pdf" onclick="loadDocPdfPreview('${encodeURIComponent(f.url)}', '${encodeURIComponent(f.name || `Tập tin ${idx + 1}`)}')" title="Đọc thử / xem trước nội dung file PDF này">
-               <span>👁️</span> Đọc Thử PDF
-             </button>`
-          : '';
+        const previewButtonHtml = '';
 
         // Nút hành động cho file:
         // Nếu có phí: hiển thị "🔒 Mua để tải"
