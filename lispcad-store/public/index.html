@@ -1384,7 +1384,8 @@
       openCheckoutModal([{
         id: docToBuy.id,
         name: docToBuy.title,
-        price: Number(docToBuy.price) || 0
+        price: Number(docToBuy.price) || 0,
+        isDocOrCad: true
       }]);
     }
 
@@ -1747,6 +1748,16 @@
       document.getElementById('checkout-step-info').style.display = 'block';
       document.getElementById('checkout-step-qr').style.display = 'none';
       document.getElementById('checkout-modal').style.display = 'flex';
+
+      const isDocOrCadOnly = checkoutItems.length > 0 && checkoutItems.every(it =>
+        it.isDocOrCad || (typeof allDocuments !== 'undefined' && allDocuments.some(d => d.id === it.id))
+      );
+      if (isDocOrCadOnly) {
+        const quickName = (currentUser && currentUser.name) ? currentUser.name : 'Khách mua nhanh';
+        const quickPhone = (currentUser && currentUser.phone) ? currentUser.phone : '';
+        document.getElementById('checkout-step-info').style.display = 'none';
+        submitCheckoutOrder(quickName, quickPhone, 'download', true);
+      }
     }
 
     function closeCheckoutModal() {
@@ -1787,16 +1798,12 @@
       }
     }
 
-    async function handleCreateOrder(e) {
-      e.preventDefault();
-      const custName = document.getElementById('custName').value.trim();
-      const custPhone = document.getElementById('custPhone').value.trim();
-      const deliveryMethodEl = document.querySelector('input[name="orderDeliveryMethod"]:checked');
-      const deliveryMethod = deliveryMethodEl ? deliveryMethodEl.value : 'download';
-
+    async function submitCheckoutOrder(custName, custPhone, deliveryMethod, isQuickDoc) {
       const btn = document.getElementById('btn-create-order');
-      btn.disabled = true;
-      btn.innerHTML = '<span class="spinner"></span> Đang xử lý đơn hàng...';
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = '<span class="spinner"></span> Đang xử lý đơn hàng...';
+      }
 
       try {
         const res = await fetch('/api/public/create-order', {
@@ -1808,7 +1815,7 @@
             customerPhone: custPhone,
             customerEmail: currentUser ? currentUser.email : '',
             userId: currentUser ? currentUser.id : null,
-            deliveryMethod: deliveryMethod,
+            deliveryMethod: deliveryMethod || 'download',
             couponCode: appliedCheckoutCoupon || (document.getElementById('checkout-coupon-input') ? document.getElementById('checkout-coupon-input').value.trim() : '')
           })
         });
@@ -1817,7 +1824,7 @@
         if (currentOrder.success && currentOrder.isPaid) {
           cart = [];
           saveCart();
-          window.location.href = `/success.html?orderCode=${currentOrder.orderCode}&delivery=${deliveryMethod}`;
+          window.location.href = `/success.html?orderCode=${currentOrder.orderCode}&delivery=${deliveryMethod || 'download'}`;
           return;
         }
         if (currentOrder.success) {
@@ -1835,14 +1842,27 @@
           // Bắt đầu lắng nghe tự động SePay
           startAutoCheckingPayment(currentOrder.orderCode);
         } else {
+          if (isQuickDoc) document.getElementById('checkout-step-info').style.display = 'block';
           alert(currentOrder.error || 'Có lỗi xảy ra');
         }
       } catch (err) {
+        if (isQuickDoc) document.getElementById('checkout-step-info').style.display = 'block';
         alert('Lỗi kết nối máy chủ');
       } finally {
-        btn.disabled = false;
-        btn.innerHTML = 'Tạo Mã VietQR Thanh Toán';
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = 'Tạo Mã VietQR Thanh Toán';
+        }
       }
+    }
+
+    async function handleCreateOrder(e) {
+      e.preventDefault();
+      const custName = document.getElementById('custName').value.trim();
+      const custPhone = document.getElementById('custPhone').value.trim();
+      const deliveryMethodEl = document.querySelector('input[name="orderDeliveryMethod"]:checked');
+      const deliveryMethod = deliveryMethodEl ? deliveryMethodEl.value : 'download';
+      await submitCheckoutOrder(custName, custPhone, deliveryMethod, false);
     }
 
     // Modal Đăng Nhập / Đăng Ký Học Viên
