@@ -556,6 +556,22 @@ function ensureBlogPosts(db) {
     db.blogSeeded116 = true;
     writeDb(db);
   }
+  if (!db.blogSeededThongKeBlock) {
+    const seedPath = path.join(__dirname, "data", "default-blog-posts.json");
+    if (fs.existsSync(seedPath)) {
+      try {
+        const seedPosts = JSON.parse(fs.readFileSync(seedPath, "utf8"));
+        const pTkb = Array.isArray(seedPosts) ? seedPosts.find(p => p.slug === "thong-ke-block-autocad-nhanh-chinh-xac") : null;
+        if (pTkb && !db.blogPosts.some(p => p.slug === pTkb.slug)) {
+          db.blogPosts.unshift(pTkb);
+        }
+      } catch (e) {
+        console.error("Lỗi seed bài ThongKeBlock:", e.message);
+      }
+    }
+    db.blogSeededThongKeBlock = true;
+    writeDb(db);
+  }
   return db.blogPosts;
 }
 
