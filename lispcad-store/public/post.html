@@ -119,7 +119,12 @@
         `;
 
         if (window.initThcUnlockWidget) {
-          window.initThcUnlockWidget({ slug: p.slug, hasDownloadLink: p.hasDownloadLink, ctaUrl: p.ctaUrl || '' });
+          window.initThcUnlockWidget({
+            slug: p.slug,
+            hasDownloadLink: p.hasDownloadLink,
+            ctaUrl: p.ctaUrl || '',
+            enableCountdown: Boolean(p.enableCountdown)
+          });
         }
         fetch('/api/public/track-item-view', {
           method: 'POST',

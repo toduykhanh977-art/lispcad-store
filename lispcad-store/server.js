@@ -587,6 +587,7 @@ app.get("/api/public/blog-posts", (req, res) => {
       desc: p.desc || "",
       images: Array.isArray(p.images) ? p.images : (p.image ? [p.image] : []),
       hasDownloadLink: Boolean((p.downloadUrl || "").trim()),
+      enableCountdown: Boolean(p.enableCountdown),
       downloadCount: Number(p.downloadCount) || 0,
       date: p.date || "01/12/2026",
       readTime: p.readTime || "4 phút đọc"
@@ -610,6 +611,7 @@ app.get("/api/public/blog-post/:slug", (req, res) => {
       content: post.content || "",
       images: Array.isArray(post.images) ? post.images : (post.image ? [post.image] : []),
       hasDownloadLink: Boolean((post.downloadUrl || "").trim()),
+      enableCountdown: Boolean(post.enableCountdown),
       ctaUrl: post.slug === "tong-hop-116-lisp-autocad-mien-phi-by-to-duy-khanh" ? (post.downloadUrl || "").trim() : "",
       downloadCount: Number(post.downloadCount) || 0,
       date: post.date || "01/12/2026",
@@ -1946,7 +1948,7 @@ app.post("/api/admin/blog-post", requireAdmin, upload.fields([
 ]), (req, res) => {
   const db = readDb();
   const posts = ensureBlogPosts(db);
-  const { id, title, tag, desc, content, downloadUrl, unlockPass, downloadCount, readTime, isActive, existingImages, imageUrls } = req.body;
+  const { id, title, tag, desc, content, downloadUrl, unlockPass, downloadCount, readTime, isActive, enableCountdown, existingImages, imageUrls } = req.body;
 
   let post = posts.find(p => p.id === id);
   const isNew = !post;
@@ -1970,6 +1972,7 @@ app.post("/api/admin/blog-post", requireAdmin, upload.fields([
   }
   post.readTime = (readTime || "5 phút đọc").trim();
   post.isActive = isActive !== "false" && isActive !== false;
+  post.enableCountdown = enableCountdown === "true" || enableCountdown === true;
   if (!post.date) {
     const d = new Date();
     post.date = `${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")}/${d.getFullYear()}`;
@@ -2007,6 +2010,16 @@ app.post("/api/admin/blog-post", requireAdmin, upload.fields([
   if (isNew) posts.unshift(post);
   writeDb(db);
   res.json({ success: true, post });
+});
+
+app.post("/api/admin/blog-post/:id/toggle-countdown", requireAdmin, (req, res) => {
+  const db = readDb();
+  const posts = ensureBlogPosts(db);
+  const post = posts.find(p => p.id === req.params.id);
+  if (!post) return res.status(404).json({ error: "Không tìm thấy bài viết" });
+  post.enableCountdown = !Boolean(post.enableCountdown);
+  writeDb(db);
+  res.json({ success: true, id: post.id, enableCountdown: post.enableCountdown });
 });
 
 app.delete("/api/admin/blog-post/:id", requireAdmin, (req, res) => {

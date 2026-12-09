@@ -720,6 +720,13 @@
                 <label for="blog-download-count">📥 Số lượt tải về</label>
                 <input type="number" id="blog-download-count" min="0" value="0" placeholder="VD: 120">
               </div>
+              <div class="form-group" style="margin: 0;">
+                <label for="blog-enable-countdown">⏱️ Chế độ đếm ngược 30s</label>
+                <select id="blog-enable-countdown">
+                  <option value="false">⚡ Không đếm ngược (Mở khóa ngay)</option>
+                  <option value="true">⏳ Có đếm ngược 30 giây</option>
+                </select>
+              </div>
             </div>
 
             <div class="form-group" style="margin-top: 12px;">
@@ -743,7 +750,7 @@
               <thead>
                 <tr>
                   <th>Tiêu đề &amp; Chuyên mục</th>
-                  <th>Kiểu nút 30s</th>
+                  <th>Kiểu nút &amp; Đếm ngược</th>
                   <th>Trạng thái</th>
                   <th>Thao tác</th>
                 </tr>
@@ -3014,9 +3021,13 @@
       }
       tbody.innerHTML = posts.map(p => {
         const hasDl = Boolean((p.downloadUrl || '').trim());
+        const isCd = Boolean(p.enableCountdown);
         const modeBadge = hasDl
-          ? '<span style="background:#dcfce7;color:#166534;padding:3px 8px;border-radius:6px;font-size:0.78rem;font-weight:700;">📥 Link Google Drive (30s)</span>'
-          : '<span style="background:#fef3c7;color:#92400e;padding:3px 8px;border-radius:6px;font-size:0.78rem;font-weight:700;">🔑 Hiện Mật Mã (30s)</span>';
+          ? '<span style="background:#dcfce7;color:#166534;padding:3px 8px;border-radius:6px;font-size:0.78rem;font-weight:700;display:inline-block;">📥 Link Google Drive</span>'
+          : '<span style="background:#fef3c7;color:#92400e;padding:3px 8px;border-radius:6px;font-size:0.78rem;font-weight:700;display:inline-block;">🔑 Hiện Mật Mã</span>';
+        const cdBtn = isCd
+          ? `<button type="button" onclick="toggleBlogCountdownAdmin('${p.id}')" style="margin-top:5px;background:#fff7ed;color:#c2410c;border:1px solid #fdba74;padding:3px 8px;border-radius:6px;font-size:0.76rem;font-weight:700;cursor:pointer;display:block;">⏳ Có đếm 30s (Bấm tắt)</button>`
+          : `<button type="button" onclick="toggleBlogCountdownAdmin('${p.id}')" style="margin-top:5px;background:#eff6ff;color:#0369a1;border:1px solid #bae6fd;padding:3px 8px;border-radius:6px;font-size:0.76rem;font-weight:700;cursor:pointer;display:block;">⚡ Không đếm (Bấm bật 30s)</button>`;
         const statusBadge = p.isActive !== false
           ? '<span style="color:#16a34a;font-weight:700;">✅ Hiển thị</span>'
           : '<span style="color:#64748b;font-weight:700;">🙈 Đang ẩn</span>';
@@ -3026,7 +3037,7 @@
               <div style="font-weight:700;color:#0f172a;">${p.title}</div>
               <div style="font-size:0.78rem;color:#64748b;">${p.tag || 'Kiến thức AutoCAD'} &bull; ${(p.images || []).length} ảnh &bull; 👁️ <strong>${Number(p.viewCount || 0).toLocaleString()}</strong> lượt xem &bull; 📥 <strong>${Number(p.downloadCount || 0).toLocaleString()}</strong> lượt tải &bull; ${p.date || ''}</div>
             </td>
-            <td>${modeBadge}</td>
+            <td>${modeBadge}${cdBtn}</td>
             <td>${statusBadge}</td>
             <td style="white-space:nowrap;">
               <a href="/post.html?slug=${encodeURIComponent(p.slug)}" target="_blank" style="background:#e0f2fe;color:#0369a1;padding:5px 10px;border-radius:6px;text-decoration:none;font-weight:700;font-size:0.78rem;margin-right:4px;">👁️ Xem</a>
@@ -3065,6 +3076,7 @@
       document.getElementById('blog-download-url').value = '';
       document.getElementById('blog-unlock-pass').value = '';
       document.getElementById('blog-download-count').value = '0';
+      document.getElementById('blog-enable-countdown').value = 'false';
       document.getElementById('blog-image-files').value = '';
       document.getElementById('blog-image-urls').value = '';
       document.getElementById('blog-content').value = '';
@@ -3085,6 +3097,7 @@
       document.getElementById('blog-download-url').value = post.downloadUrl || '';
       document.getElementById('blog-unlock-pass').value = post.unlockPass || '';
       document.getElementById('blog-download-count').value = post.downloadCount || 0;
+      document.getElementById('blog-enable-countdown').value = post.enableCountdown ? 'true' : 'false';
       document.getElementById('blog-image-files').value = '';
       document.getElementById('blog-image-urls').value = '';
       document.getElementById('blog-content').value = post.content || '';
@@ -3105,6 +3118,7 @@
       fd.append('downloadUrl', document.getElementById('blog-download-url').value);
       fd.append('unlockPass', document.getElementById('blog-unlock-pass').value);
       fd.append('downloadCount', document.getElementById('blog-download-count').value);
+      fd.append('enableCountdown', document.getElementById('blog-enable-countdown').value);
       fd.append('imageUrls', document.getElementById('blog-image-urls').value);
       fd.append('content', document.getElementById('blog-content').value);
       fd.append('existingImages', JSON.stringify(currentBlogExistingImages));
@@ -3118,6 +3132,12 @@
       alert('✅ Đã lưu bài viết thành công!');
       resetBlogForm();
       loadDashboardData();
+    }
+
+    async function toggleBlogCountdownAdmin(id) {
+      const res = await fetch('/api/admin/blog-post/' + encodeURIComponent(id) + '/toggle-countdown', { method: 'POST' });
+      if (res.ok) loadDashboardData();
+      else alert('❌ Không thể đổi chế độ đếm ngược');
     }
 
     async function deleteBlogPostAdmin(id) {

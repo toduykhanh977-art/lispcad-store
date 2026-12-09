@@ -6,8 +6,13 @@
     const host = document.getElementById('thc-pass-unlock-box');
     if (!host) return;
 
-    const slug = opts.slug || '';
+    let slug = opts.slug || '';
+    if (!slug) {
+      const m = (window.location.pathname || '').match(/\/blog\/([^/]+)\.html$/i);
+      if (m) slug = m[1];
+    }
     const hasDownloadLink = Boolean(opts.hasDownloadLink);
+    let enableCountdown = Boolean(opts.enableCountdown);
     const is116Post = slug === 'tong-hop-116-lisp-autocad-mien-phi-by-to-duy-khanh';
 
     if (is116Post) {
@@ -48,7 +53,7 @@
         `;
         document.body.appendChild(floatBtn);
       }
-      setup116SingleFileTimers();
+      setup116SingleFileTimers(enableCountdown);
       loadRelatedLispCards(opts.ctaUrl || '');
       return;
     }
@@ -56,12 +61,16 @@
     const titleText = hasDownloadLink
       ? '📥 Tải Tài Liệu / File CAD Miễn Phí'
       : '🔐 Nhận Mã Mở Khóa Tài Liệu / File PDF Miễn Phí';
-    const descText = hasDownloadLink
-      ? 'Bấm nút bên dưới để mở khóa đường dẫn tải tài liệu và file CAD thực hành miễn phí.'
-      : 'Bấm nút bên dưới để nhận mật khẩu giải nén / mở khóa tài liệu học tập miễn phí.';
-    const btnText = hasDownloadLink
-      ? '📥 Lấy Link Tải Tài Liệu Miễn Phí'
-      : '🔑 Lấy Mã Mở Khóa Tài Liệu';
+    const descText = enableCountdown
+      ? (hasDownloadLink
+        ? 'Bấm nút bên dưới và giữ trang này hiển thị trong <strong>30 giây</strong> để mở khóa link tải file.'
+        : 'Bấm nút bên dưới và giữ trang này hiển thị trong <strong>30 giây</strong> để nhận mật khẩu giải nén / mở khóa tài liệu.')
+      : (hasDownloadLink
+        ? 'Bấm nút bên dưới để mở khóa đường dẫn tải tài liệu và file CAD thực hành miễn phí.'
+        : 'Bấm nút bên dưới để nhận mật khẩu giải nén / mở khóa tài liệu học tập miễn phí.');
+    const btnText = enableCountdown
+      ? (hasDownloadLink ? '📥 Bấm Vào Đây Để Tải File Miễn Phí (30s)' : '🔑 Bấm Vào Đây Để Lấy Mã Mở Khóa (30s)')
+      : (hasDownloadLink ? '📥 Lấy Link Tải Tài Liệu Miễn Phí' : '🔑 Lấy Mã Mở Khóa Tài Liệu');
 
     host.innerHTML = `
       <div id="thc-related-lisp-section" style="margin-top: 28px;"></div>
@@ -69,13 +78,25 @@
         <div style="font-size: 1.15rem; font-weight: 800; color: #38bdf8; margin-bottom: 6px;">
           ${titleText}
         </div>
-        <p style="margin: 0 0 16px 0; font-size: 0.92rem; color: #cbd5e1;">
+        <p id="thc-pass-desc" style="margin: 0 0 16px 0; font-size: 0.92rem; color: #cbd5e1;">
           ${descText}
         </p>
 
         <button type="button" id="thc-start-pass-btn" style="background: linear-gradient(135deg, #16a34a 0%, #22c55e 100%); color: #ffffff; border: none; border-radius: 10px; padding: 13px 24px; font-size: 1rem; font-weight: 800; cursor: pointer; box-shadow: 0 4px 14px rgba(34, 197, 94, 0.35);">
           ${btnText}
         </button>
+
+        <div id="thc-countdown-panel" style="display: none; max-width: 420px; margin: 10px auto 0 auto;">
+          <div style="font-size: 2.1rem; font-weight: 900; color: #fbbf24; line-height: 1.2;">
+            <span id="thc-sec-left">${TOTAL_SECONDS}</span>s
+          </div>
+          <div style="width: 100%; height: 10px; background: #334155; border-radius: 999px; overflow: hidden; margin: 12px 0;">
+            <div id="thc-progress-bar" style="width: 0%; height: 100%; background: linear-gradient(90deg, #38bdf8, #22c55e); transition: width 0.3s ease;"></div>
+          </div>
+          <div id="thc-timer-status" style="font-size: 0.88rem; color: #93c5fd; font-weight: 600;">
+            ⏳ Đang đếm ngược... Vui lòng ở lại trang này.
+          </div>
+        </div>
 
         <div id="thc-pass-result" style="display: none; max-width: 460px; margin: 14px auto 0 auto; background: #052e16; border: 1px solid #22c55e; border-radius: 12px; padding: 16px;">
           <div id="thc-pass-mode-box" style="display: none;">
@@ -102,6 +123,10 @@
     `;
 
     const startBtn = document.getElementById('thc-start-pass-btn');
+    const countdownPanel = document.getElementById('thc-countdown-panel');
+    const secEl = document.getElementById('thc-sec-left');
+    const progressEl = document.getElementById('thc-progress-bar');
+    const statusEl = document.getElementById('thc-timer-status');
     const resultPanel = document.getElementById('thc-pass-result');
     const passModeBox = document.getElementById('thc-pass-mode-box');
     const dlModeBox = document.getElementById('thc-download-mode-box');
@@ -110,10 +135,31 @@
     const copyBtn = document.getElementById('thc-copy-pass-btn');
 
     let isLoaded = false;
+    let remaining = TOTAL_SECONDS;
+    let timerId = null;
+    let isCounting = false;
+
+    function isUserViewing() {
+      return !document.hidden && document.hasFocus();
+    }
+
+    function updateStatusView() {
+      if (!isCounting || !statusEl) return;
+      if (isUserViewing()) {
+        statusEl.style.color = '#93c5fd';
+        statusEl.textContent = '⏳ Đang đếm ngược... Vui lòng ở lại trang này.';
+      } else {
+        statusEl.style.color = '#fbbf24';
+        statusEl.textContent = '⏸ Đang tạm dừng! Hãy mở lại trang này để đồng hồ tiếp tục đếm.';
+      }
+    }
 
     async function revealPassOrDownload() {
       if (isLoaded) return;
       isLoaded = true;
+      isCounting = false;
+      if (timerId) { clearInterval(timerId); timerId = null; }
+      if (countdownPanel) countdownPanel.style.display = 'none';
       startBtn.disabled = true;
       startBtn.textContent = '⏳ Đang tải...';
       try {
@@ -149,7 +195,58 @@
       }
     }
 
-    startBtn.addEventListener('click', revealPassOrDownload);
+    if (opts.enableCountdown === undefined && slug) {
+      fetch('/api/public/blog-post/' + encodeURIComponent(slug))
+        .then(r => r.ok ? r.json() : null)
+        .then(d => {
+          if (d && d.post && d.post.enableCountdown) {
+            enableCountdown = true;
+            const descEl = document.getElementById('thc-pass-desc');
+            if (descEl) {
+              descEl.innerHTML = (d.post.hasDownloadLink)
+                ? 'Bấm nút bên dưới và giữ trang này hiển thị trong <strong>30 giây</strong> để mở khóa link tải file.'
+                : 'Bấm nút bên dưới và giữ trang này hiển thị trong <strong>30 giây</strong> để nhận mật khẩu giải nén / mở khóa tài liệu.';
+            }
+            if (!isCounting && !isLoaded) {
+              startBtn.textContent = (d.post.hasDownloadLink)
+                ? '📥 Bấm Vào Đây Để Tải File Miễn Phí (30s)'
+                : '🔑 Bấm Vào Đây Để Lấy Mã Mở Khóa (30s)';
+            }
+          }
+        }).catch(() => {});
+    }
+
+    startBtn.addEventListener('click', function () {
+      if (!enableCountdown) {
+        revealPassOrDownload();
+        return;
+      }
+      if (isCounting || isLoaded) return;
+      startBtn.style.display = 'none';
+      countdownPanel.style.display = 'block';
+      isCounting = true;
+      remaining = TOTAL_SECONDS;
+      secEl.textContent = String(remaining);
+      progressEl.style.width = '0%';
+      updateStatusView();
+
+      timerId = setInterval(function () {
+        updateStatusView();
+        if (!isUserViewing()) return;
+        remaining -= 1;
+        if (remaining < 0) remaining = 0;
+        secEl.textContent = String(remaining);
+        const pct = Math.round(((TOTAL_SECONDS - remaining) / TOTAL_SECONDS) * 100);
+        progressEl.style.width = pct + '%';
+        if (remaining <= 0) {
+          revealPassOrDownload();
+        }
+      }, 1000);
+    });
+
+    document.addEventListener('visibilitychange', updateStatusView);
+    window.addEventListener('blur', updateStatusView);
+    window.addEventListener('focus', updateStatusView);
 
     copyBtn.addEventListener('click', function () {
       const code = passValEl.textContent.trim();
@@ -165,13 +262,65 @@
     loadRelatedLispCards();
   }
 
-  function setup116SingleFileTimers() {
+  function setup116SingleFileTimers(useTimer) {
     const article = document.getElementById('post-article');
     if (!article) return;
     const links = Array.from(article.querySelectorAll('a[href*="drive.google.com"]'));
+    if (links.length === 0) return;
+
+    if (!useTimer) {
+      links.forEach(function (btn) {
+        btn.setAttribute('target', '_blank');
+        btn.setAttribute('rel', 'noopener noreferrer');
+      });
+      return;
+    }
+
+    let activeLink = null;
+    let activeTimer = null;
+    let activeRemaining = 0;
+
     links.forEach(function (btn) {
-      btn.setAttribute('target', '_blank');
-      btn.setAttribute('rel', 'noopener noreferrer');
+      btn.dataset.driveUrl = btn.href;
+      btn.removeAttribute('target');
+      btn.href = 'javascript:void(0)';
+
+      btn.addEventListener('click', function (e) {
+        e.preventDefault();
+        if (btn.dataset.unlocked === '1') {
+          window.open(btn.dataset.driveUrl, '_blank', 'noopener,noreferrer');
+          return;
+        }
+        if (activeLink && activeLink !== btn) {
+          alert('Vui lòng chờ đếm ngược file hiện tại xong (còn ' + activeRemaining + 's) rồi tải file tiếp theo!');
+          return;
+        }
+        if (activeLink === btn) return;
+
+        activeLink = btn;
+        activeRemaining = 15;
+        btn.style.background = '#d97706';
+        btn.textContent = '⏳ Chờ ' + activeRemaining + 's...';
+
+        activeTimer = setInterval(function () {
+          if (document.hidden || !document.hasFocus()) {
+            btn.textContent = '⏸ Tạm dừng (' + activeRemaining + 's)';
+            return;
+          }
+          activeRemaining -= 1;
+          if (activeRemaining > 0) {
+            btn.textContent = '⏳ Chờ ' + activeRemaining + 's...';
+            return;
+          }
+          clearInterval(activeTimer);
+          activeTimer = null;
+          activeLink = null;
+          btn.dataset.unlocked = '1';
+          btn.style.background = '#0284c7';
+          btn.textContent = '⬇️ Mở Link Tải';
+          window.open(btn.dataset.driveUrl, '_blank', 'noopener,noreferrer');
+        }, 1000);
+      });
     });
   }
 
