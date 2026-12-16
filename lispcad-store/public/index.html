@@ -375,6 +375,23 @@
 
       <hr style="border: none; border-top: 1px solid #e2e8f0; margin: 16px 0;">
 
+      <!-- KHUNG MUA & GIÁ TIỀN ĐẦU TIÊN -->
+      <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 18px 20px; text-align: center; margin-bottom: 18px;">
+        <div style="margin-bottom: 12px;">
+          <span style="font-size: 1rem; text-decoration: line-through; color: #94a3b8; margin-right: 8px;" id="modal-oldprice-top">199.000đ</span>
+          <span style="font-size: 2rem; font-weight: 800; color: #dc2626;" id="modal-price-top">99.000đ</span>
+          <p style="font-size: 0.85rem; color: #64748b; margin-top: 2px;">Dùng vĩnh viễn trên mọi phiên bản AutoCAD</p>
+        </div>
+        <div style="display: flex; gap: 12px; justify-content: center; max-width: 420px; margin: 0 auto;">
+          <button class="btn-add-cart-solid" style="flex: 1; padding: 12px;" onclick="addCurrentModalToCart()">
+            🛒 Thêm vào giỏ
+          </button>
+          <button class="btn-detail-outline" style="flex: 1; padding: 12px; background: #0066cc; color: #fff;" onclick="buyNowFromDetail()">
+            ⚡ Mua ngay
+          </button>
+        </div>
+      </div>
+
       <!-- HƯỚNG DẪN SỬ DỤNG -->
       <h4 style="color: #0f172a; font-size: 1.05rem; font-weight: 700;">📖 Hướng Dẫn Sử Dụng Chi Tiết:</h4>
       <div class="detail-instruction-box" id="modal-instructions">
@@ -420,66 +437,6 @@
       </div>
     </div>
   </div>
-
-  <!-- 3B. NỘI DUNG CHUYÊN MÔN & KIẾN THỨC AUTOCAD (TĨNH CHO SEO & ADSENSE) -->
-  <section style="max-width: 1200px; margin: 28px auto 0 auto; padding: 0 20px;" aria-label="Kiến thức AutoCAD và Hướng dẫn LispCAD">
-    <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 28px 26px; box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);">
-      <h1 style="margin: 0 0 10px 0; font-size: 1.55rem; color: #0f172a; line-height: 1.35;">
-        AutoCAD Tin Học Click — Giải Pháp Tự Động Hóa Bản Vẽ AutoLISP &amp; Đào Tạo AutoCAD 2D Thực Chiến
-      </h1>
-      <p style="margin: 0 0 20px 0; color: #475569; font-size: 0.96rem; line-height: 1.7;">
-        <strong>Tinhocclick.com</strong> là nền tảng chia sẻ kiến thức kỹ thuật, khóa học AutoCAD 2D và bộ tiện ích <strong>LispCAD</strong> chuyên sâu dành cho kỹ sư Xây dựng, Kiến trúc, Kết cấu và Hạ tầng. Toàn bộ công cụ được tối ưu để hoạt động ổn định trên mọi phiên bản từ <strong>AutoCAD 2007 đến AutoCAD 2027</strong>, giúp rút ngắn 60–80% thời gian xử lý bản vẽ lặp đi lặp lại như in hàng loạt, sửa lỗi font chữ, đánh số thứ tự, thống kê cốt thép và xuất khối lượng sang Excel.
-      </p>
-
-      <h2 style="margin: 0 0 14px 0; font-size: 1.2rem; color: #0369a1;">📚 Bài Viết Hướng Dẫn AutoCAD Nổi Bật</h2>
-      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-bottom: 24px;">
-        <a href="/blog/sua-loi-font-autocad.html" style="display: block; text-decoration: none; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px 16px; color: inherit;">
-          <div style="font-weight: 800; color: #0f172a; font-size: 0.95rem; margin-bottom: 6px;">Cách sửa lỗi font chữ AutoCAD (TCVN3, VNI, Unicode) từ A–Z</div>
-          <div style="font-size: 0.86rem; color: #475569; line-height: 1.55;">Phân biệt nguyên nhân thiếu font .SHX/.TTF và sai bảng mã, cách cài font chuẩn và chuyển đổi bảng mã không lỗi dấu.</div>
-        </a>
-        <a href="/blog/huong-dan-nap-lisp-autocad.html" style="display: block; text-decoration: none; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px 16px; color: inherit;">
-          <div style="font-weight: 800; color: #0f172a; font-size: 0.95rem; margin-bottom: 6px;">Hướng dẫn nạp Lisp vào AutoCAD (APPLOAD &amp; Startup Suite)</div>
-          <div style="font-size: 0.86rem; color: #475569; line-height: 1.55;">Cách load file .LSP, .VLX tự động mỗi khi mở AutoCAD và xử lý lỗi bảo mật Trusted Locations trên CAD đời mới.</div>
-        </a>
-        <a href="/blog/in-hang-loat-autocad-sang-pdf.html" style="display: block; text-decoration: none; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px 16px; color: inherit;">
-          <div style="font-weight: 800; color: #0f172a; font-size: 0.95rem; margin-bottom: 6px;">Cách in hàng loạt nhiều bản vẽ AutoCAD sang PDF chuẩn khung tên</div>
-          <div style="font-size: 0.86rem; color: #475569; line-height: 1.55;">So sánh lệnh Publish, Batch Plot và Lisp in tự động theo Block/Polyline giúp xuất hàng trăm bản vẽ chỉ với 1 click.</div>
-        </a>
-        <a href="/blog/thiet-lap-layer-dim-text-tcvn.html" style="display: block; text-decoration: none; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px 16px; color: inherit;">
-          <div style="font-weight: 800; color: #0f172a; font-size: 0.95rem; margin-bottom: 6px;">Thiết lập Layer, Dim, Text theo tỷ lệ bản vẽ chuẩn TCVN</div>
-          <div style="font-size: 0.86rem; color: #475569; line-height: 1.55;">Quy chuẩn chiều cao chữ in 2.5mm–3mm, tỷ lệ Dimscale cho bản vẽ 1/50, 1/100, 1/200 và quản lý nét in CTB.</div>
-        </a>
-        <a href="/blog/lam-nhe-file-autocad-het-lag.html" style="display: block; text-decoration: none; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px 16px; color: inherit;">
-          <div style="font-weight: 800; color: #0f172a; font-size: 0.95rem; margin-bottom: 6px;">Cách làm nhẹ file AutoCAD bị giật lag, nặng hàng chục MB</div>
-          <div style="font-size: 0.86rem; color: #475569; line-height: 1.55;">Xử lý rác DGN Linetype, dọn Purge/Audit/Overkill và loại bỏ đối tượng ẩn làm treo máy khi thao tác bản vẽ lớn.</div>
-        </a>
-        <a href="/blog/kinh-nghiem-boc-tach-thep-cot-dam.html" style="display: block; text-decoration: none; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px 16px; color: inherit;">
-          <div style="font-weight: 800; color: #0f172a; font-size: 0.95rem; margin-bottom: 6px;">Kinh nghiệm bóc tách cốt thép Cột &amp; Dầm trên bản vẽ AutoCAD</div>
-          <div style="font-size: 0.86rem; color: #475569; line-height: 1.55;">Cách tính chiều dài nối chồng, đoạn neo thép, tính cốt đai vùng gối và kiểm tra bảng thống kê thép chính xác.</div>
-        </a>
-      </div>
-
-      <h2 style="margin: 0 0 12px 0; font-size: 1.2rem; color: #0369a1;">❓ Câu Hỏi Thường Gặp Về AutoLISP &amp; Tài Nguyên AutoCAD</h2>
-      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; color: #334155; font-size: 0.92rem; line-height: 1.65;">
-        <div>
-          <h3 style="margin: 0 0 6px 0; font-size: 0.98rem; color: #0f172a;">1. LispCAD tại Tin Học Click tương thích những phiên bản nào?</h3>
-          <p style="margin: 0;">Tất cả các bộ Lisp chuẩn trên website đều được kiểm thử để chạy mượt mà trên AutoCAD 2007, 2010, 2014, 2018, 2020, 2022, 2024 cho đến AutoCAD 2027 (64-bit), không phụ thuộc vào Express Tools rời.</p>
-        </div>
-        <div>
-          <h3 style="margin: 0 0 6px 0; font-size: 0.98rem; color: #0f172a;">2. Làm sao để nạp Lisp tự động mỗi lần mở bản vẽ?</h3>
-          <p style="margin: 0;">Bạn chỉ cần gõ lệnh <code>AP</code> (APPLOAD) trong AutoCAD, chọn mục <strong>Startup Suite (Contents...)</strong> và thêm file <code>.lsp</code> vào danh sách. Từ các lần mở CAD sau, lệnh sẽ sẵn sàng sử dụng ngay.</p>
-        </div>
-        <div>
-          <h3 style="margin: 0 0 6px 0; font-size: 0.98rem; color: #0f172a;">3. Khóa học AutoCAD 2D phù hợp cho đối tượng nào?</h3>
-          <p style="margin: 0;">Giáo trình 19 bài giảng được thiết kế thực tế cho sinh viên kỹ thuật, kỹ sư xây dựng, kiến trúc sư và người mới bắt đầu muốn làm chủ kỹ năng triển khai bản vẽ kỹ thuật và in ấn hồ sơ chuẩn TCVN.</p>
-        </div>
-        <div>
-          <h3 style="margin: 0 0 6px 0; font-size: 0.98rem; color: #0f172a;">4. Khi gặp sự cố cài đặt hoặc lỗi bản vẽ được hỗ trợ ra sao?</h3>
-          <p style="margin: 0;">Đội ngũ kỹ thuật hỗ trợ trực tiếp qua Zalo/TeamViewer/UltraViewer và cập nhật miễn phí các bản vá lỗi hoặc nâng cấp tính năng mới theo phản hồi thực tế của người dùng.</p>
-        </div>
-      </div>
-    </div>
-  </section>
 
   <!-- 5. CART DRAWER (GIỎ HÀNG TRƯỢT TỪ BÊN PHẢI) -->
   <div class="cart-drawer-overlay" id="cart-drawer-overlay" onclick="closeCartDrawer(event)">
@@ -602,66 +559,6 @@
       </div>
     </div>
   </div>
-
-  <!-- 3B. NỘI DUNG CHUYÊN MÔN & KIẾN THỨC AUTOCAD (TĨNH CHO SEO & ADSENSE) -->
-  <section style="max-width: 1200px; margin: 28px auto 0 auto; padding: 0 20px;" aria-label="Kiến thức AutoCAD và Hướng dẫn LispCAD">
-    <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 28px 26px; box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);">
-      <h1 style="margin: 0 0 10px 0; font-size: 1.55rem; color: #0f172a; line-height: 1.35;">
-        AutoCAD Tin Học Click — Giải Pháp Tự Động Hóa Bản Vẽ AutoLISP &amp; Đào Tạo AutoCAD 2D Thực Chiến
-      </h1>
-      <p style="margin: 0 0 20px 0; color: #475569; font-size: 0.96rem; line-height: 1.7;">
-        <strong>Tinhocclick.com</strong> là nền tảng chia sẻ kiến thức kỹ thuật, khóa học AutoCAD 2D và bộ tiện ích <strong>LispCAD</strong> chuyên sâu dành cho kỹ sư Xây dựng, Kiến trúc, Kết cấu và Hạ tầng. Toàn bộ công cụ được tối ưu để hoạt động ổn định trên mọi phiên bản từ <strong>AutoCAD 2007 đến AutoCAD 2027</strong>, giúp rút ngắn 60–80% thời gian xử lý bản vẽ lặp đi lặp lại như in hàng loạt, sửa lỗi font chữ, đánh số thứ tự, thống kê cốt thép và xuất khối lượng sang Excel.
-      </p>
-
-      <h2 style="margin: 0 0 14px 0; font-size: 1.2rem; color: #0369a1;">📚 Bài Viết Hướng Dẫn AutoCAD Nổi Bật</h2>
-      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-bottom: 24px;">
-        <a href="/blog/sua-loi-font-autocad.html" style="display: block; text-decoration: none; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px 16px; color: inherit;">
-          <div style="font-weight: 800; color: #0f172a; font-size: 0.95rem; margin-bottom: 6px;">Cách sửa lỗi font chữ AutoCAD (TCVN3, VNI, Unicode) từ A–Z</div>
-          <div style="font-size: 0.86rem; color: #475569; line-height: 1.55;">Phân biệt nguyên nhân thiếu font .SHX/.TTF và sai bảng mã, cách cài font chuẩn và chuyển đổi bảng mã không lỗi dấu.</div>
-        </a>
-        <a href="/blog/huong-dan-nap-lisp-autocad.html" style="display: block; text-decoration: none; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px 16px; color: inherit;">
-          <div style="font-weight: 800; color: #0f172a; font-size: 0.95rem; margin-bottom: 6px;">Hướng dẫn nạp Lisp vào AutoCAD (APPLOAD &amp; Startup Suite)</div>
-          <div style="font-size: 0.86rem; color: #475569; line-height: 1.55;">Cách load file .LSP, .VLX tự động mỗi khi mở AutoCAD và xử lý lỗi bảo mật Trusted Locations trên CAD đời mới.</div>
-        </a>
-        <a href="/blog/in-hang-loat-autocad-sang-pdf.html" style="display: block; text-decoration: none; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px 16px; color: inherit;">
-          <div style="font-weight: 800; color: #0f172a; font-size: 0.95rem; margin-bottom: 6px;">Cách in hàng loạt nhiều bản vẽ AutoCAD sang PDF chuẩn khung tên</div>
-          <div style="font-size: 0.86rem; color: #475569; line-height: 1.55;">So sánh lệnh Publish, Batch Plot và Lisp in tự động theo Block/Polyline giúp xuất hàng trăm bản vẽ chỉ với 1 click.</div>
-        </a>
-        <a href="/blog/thiet-lap-layer-dim-text-tcvn.html" style="display: block; text-decoration: none; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px 16px; color: inherit;">
-          <div style="font-weight: 800; color: #0f172a; font-size: 0.95rem; margin-bottom: 6px;">Thiết lập Layer, Dim, Text theo tỷ lệ bản vẽ chuẩn TCVN</div>
-          <div style="font-size: 0.86rem; color: #475569; line-height: 1.55;">Quy chuẩn chiều cao chữ in 2.5mm–3mm, tỷ lệ Dimscale cho bản vẽ 1/50, 1/100, 1/200 và quản lý nét in CTB.</div>
-        </a>
-        <a href="/blog/lam-nhe-file-autocad-het-lag.html" style="display: block; text-decoration: none; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px 16px; color: inherit;">
-          <div style="font-weight: 800; color: #0f172a; font-size: 0.95rem; margin-bottom: 6px;">Cách làm nhẹ file AutoCAD bị giật lag, nặng hàng chục MB</div>
-          <div style="font-size: 0.86rem; color: #475569; line-height: 1.55;">Xử lý rác DGN Linetype, dọn Purge/Audit/Overkill và loại bỏ đối tượng ẩn làm treo máy khi thao tác bản vẽ lớn.</div>
-        </a>
-        <a href="/blog/kinh-nghiem-boc-tach-thep-cot-dam.html" style="display: block; text-decoration: none; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px 16px; color: inherit;">
-          <div style="font-weight: 800; color: #0f172a; font-size: 0.95rem; margin-bottom: 6px;">Kinh nghiệm bóc tách cốt thép Cột &amp; Dầm trên bản vẽ AutoCAD</div>
-          <div style="font-size: 0.86rem; color: #475569; line-height: 1.55;">Cách tính chiều dài nối chồng, đoạn neo thép, tính cốt đai vùng gối và kiểm tra bảng thống kê thép chính xác.</div>
-        </a>
-      </div>
-
-      <h2 style="margin: 0 0 12px 0; font-size: 1.2rem; color: #0369a1;">❓ Câu Hỏi Thường Gặp Về AutoLISP &amp; Tài Nguyên AutoCAD</h2>
-      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; color: #334155; font-size: 0.92rem; line-height: 1.65;">
-        <div>
-          <h3 style="margin: 0 0 6px 0; font-size: 0.98rem; color: #0f172a;">1. LispCAD tại Tin Học Click tương thích những phiên bản nào?</h3>
-          <p style="margin: 0;">Tất cả các bộ Lisp chuẩn trên website đều được kiểm thử để chạy mượt mà trên AutoCAD 2007, 2010, 2014, 2018, 2020, 2022, 2024 cho đến AutoCAD 2027 (64-bit), không phụ thuộc vào Express Tools rời.</p>
-        </div>
-        <div>
-          <h3 style="margin: 0 0 6px 0; font-size: 0.98rem; color: #0f172a;">2. Làm sao để nạp Lisp tự động mỗi lần mở bản vẽ?</h3>
-          <p style="margin: 0;">Bạn chỉ cần gõ lệnh <code>AP</code> (APPLOAD) trong AutoCAD, chọn mục <strong>Startup Suite (Contents...)</strong> và thêm file <code>.lsp</code> vào danh sách. Từ các lần mở CAD sau, lệnh sẽ sẵn sàng sử dụng ngay.</p>
-        </div>
-        <div>
-          <h3 style="margin: 0 0 6px 0; font-size: 0.98rem; color: #0f172a;">3. Khóa học AutoCAD 2D phù hợp cho đối tượng nào?</h3>
-          <p style="margin: 0;">Giáo trình 19 bài giảng được thiết kế thực tế cho sinh viên kỹ thuật, kỹ sư xây dựng, kiến trúc sư và người mới bắt đầu muốn làm chủ kỹ năng triển khai bản vẽ kỹ thuật và in ấn hồ sơ chuẩn TCVN.</p>
-        </div>
-        <div>
-          <h3 style="margin: 0 0 6px 0; font-size: 0.98rem; color: #0f172a;">4. Khi gặp sự cố cài đặt hoặc lỗi bản vẽ được hỗ trợ ra sao?</h3>
-          <p style="margin: 0;">Đội ngũ kỹ thuật hỗ trợ trực tiếp qua Zalo/TeamViewer/UltraViewer và cập nhật miễn phí các bản vá lỗi hoặc nâng cấp tính năng mới theo phản hồi thực tế của người dùng.</p>
-        </div>
-      </div>
-    </div>
-  </section>
 
   <!-- MODAL ĐĂNG NHẬP / ĐĂNG KÝ HỌC VIÊN -->
   <div class="detail-modal-overlay" id="auth-modal" style="display: none;">
@@ -883,66 +780,6 @@
       </div>
     </div>
   </div>
-
-  <!-- 3B. NỘI DUNG CHUYÊN MÔN & KIẾN THỨC AUTOCAD (TĨNH CHO SEO & ADSENSE) -->
-  <section style="max-width: 1200px; margin: 28px auto 0 auto; padding: 0 20px;" aria-label="Kiến thức AutoCAD và Hướng dẫn LispCAD">
-    <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 28px 26px; box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);">
-      <h1 style="margin: 0 0 10px 0; font-size: 1.55rem; color: #0f172a; line-height: 1.35;">
-        AutoCAD Tin Học Click — Giải Pháp Tự Động Hóa Bản Vẽ AutoLISP &amp; Đào Tạo AutoCAD 2D Thực Chiến
-      </h1>
-      <p style="margin: 0 0 20px 0; color: #475569; font-size: 0.96rem; line-height: 1.7;">
-        <strong>Tinhocclick.com</strong> là nền tảng chia sẻ kiến thức kỹ thuật, khóa học AutoCAD 2D và bộ tiện ích <strong>LispCAD</strong> chuyên sâu dành cho kỹ sư Xây dựng, Kiến trúc, Kết cấu và Hạ tầng. Toàn bộ công cụ được tối ưu để hoạt động ổn định trên mọi phiên bản từ <strong>AutoCAD 2007 đến AutoCAD 2027</strong>, giúp rút ngắn 60–80% thời gian xử lý bản vẽ lặp đi lặp lại như in hàng loạt, sửa lỗi font chữ, đánh số thứ tự, thống kê cốt thép và xuất khối lượng sang Excel.
-      </p>
-
-      <h2 style="margin: 0 0 14px 0; font-size: 1.2rem; color: #0369a1;">📚 Bài Viết Hướng Dẫn AutoCAD Nổi Bật</h2>
-      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-bottom: 24px;">
-        <a href="/blog/sua-loi-font-autocad.html" style="display: block; text-decoration: none; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px 16px; color: inherit;">
-          <div style="font-weight: 800; color: #0f172a; font-size: 0.95rem; margin-bottom: 6px;">Cách sửa lỗi font chữ AutoCAD (TCVN3, VNI, Unicode) từ A–Z</div>
-          <div style="font-size: 0.86rem; color: #475569; line-height: 1.55;">Phân biệt nguyên nhân thiếu font .SHX/.TTF và sai bảng mã, cách cài font chuẩn và chuyển đổi bảng mã không lỗi dấu.</div>
-        </a>
-        <a href="/blog/huong-dan-nap-lisp-autocad.html" style="display: block; text-decoration: none; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px 16px; color: inherit;">
-          <div style="font-weight: 800; color: #0f172a; font-size: 0.95rem; margin-bottom: 6px;">Hướng dẫn nạp Lisp vào AutoCAD (APPLOAD &amp; Startup Suite)</div>
-          <div style="font-size: 0.86rem; color: #475569; line-height: 1.55;">Cách load file .LSP, .VLX tự động mỗi khi mở AutoCAD và xử lý lỗi bảo mật Trusted Locations trên CAD đời mới.</div>
-        </a>
-        <a href="/blog/in-hang-loat-autocad-sang-pdf.html" style="display: block; text-decoration: none; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px 16px; color: inherit;">
-          <div style="font-weight: 800; color: #0f172a; font-size: 0.95rem; margin-bottom: 6px;">Cách in hàng loạt nhiều bản vẽ AutoCAD sang PDF chuẩn khung tên</div>
-          <div style="font-size: 0.86rem; color: #475569; line-height: 1.55;">So sánh lệnh Publish, Batch Plot và Lisp in tự động theo Block/Polyline giúp xuất hàng trăm bản vẽ chỉ với 1 click.</div>
-        </a>
-        <a href="/blog/thiet-lap-layer-dim-text-tcvn.html" style="display: block; text-decoration: none; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px 16px; color: inherit;">
-          <div style="font-weight: 800; color: #0f172a; font-size: 0.95rem; margin-bottom: 6px;">Thiết lập Layer, Dim, Text theo tỷ lệ bản vẽ chuẩn TCVN</div>
-          <div style="font-size: 0.86rem; color: #475569; line-height: 1.55;">Quy chuẩn chiều cao chữ in 2.5mm–3mm, tỷ lệ Dimscale cho bản vẽ 1/50, 1/100, 1/200 và quản lý nét in CTB.</div>
-        </a>
-        <a href="/blog/lam-nhe-file-autocad-het-lag.html" style="display: block; text-decoration: none; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px 16px; color: inherit;">
-          <div style="font-weight: 800; color: #0f172a; font-size: 0.95rem; margin-bottom: 6px;">Cách làm nhẹ file AutoCAD bị giật lag, nặng hàng chục MB</div>
-          <div style="font-size: 0.86rem; color: #475569; line-height: 1.55;">Xử lý rác DGN Linetype, dọn Purge/Audit/Overkill và loại bỏ đối tượng ẩn làm treo máy khi thao tác bản vẽ lớn.</div>
-        </a>
-        <a href="/blog/kinh-nghiem-boc-tach-thep-cot-dam.html" style="display: block; text-decoration: none; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px 16px; color: inherit;">
-          <div style="font-weight: 800; color: #0f172a; font-size: 0.95rem; margin-bottom: 6px;">Kinh nghiệm bóc tách cốt thép Cột &amp; Dầm trên bản vẽ AutoCAD</div>
-          <div style="font-size: 0.86rem; color: #475569; line-height: 1.55;">Cách tính chiều dài nối chồng, đoạn neo thép, tính cốt đai vùng gối và kiểm tra bảng thống kê thép chính xác.</div>
-        </a>
-      </div>
-
-      <h2 style="margin: 0 0 12px 0; font-size: 1.2rem; color: #0369a1;">❓ Câu Hỏi Thường Gặp Về AutoLISP &amp; Tài Nguyên AutoCAD</h2>
-      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; color: #334155; font-size: 0.92rem; line-height: 1.65;">
-        <div>
-          <h3 style="margin: 0 0 6px 0; font-size: 0.98rem; color: #0f172a;">1. LispCAD tại Tin Học Click tương thích những phiên bản nào?</h3>
-          <p style="margin: 0;">Tất cả các bộ Lisp chuẩn trên website đều được kiểm thử để chạy mượt mà trên AutoCAD 2007, 2010, 2014, 2018, 2020, 2022, 2024 cho đến AutoCAD 2027 (64-bit), không phụ thuộc vào Express Tools rời.</p>
-        </div>
-        <div>
-          <h3 style="margin: 0 0 6px 0; font-size: 0.98rem; color: #0f172a;">2. Làm sao để nạp Lisp tự động mỗi lần mở bản vẽ?</h3>
-          <p style="margin: 0;">Bạn chỉ cần gõ lệnh <code>AP</code> (APPLOAD) trong AutoCAD, chọn mục <strong>Startup Suite (Contents...)</strong> và thêm file <code>.lsp</code> vào danh sách. Từ các lần mở CAD sau, lệnh sẽ sẵn sàng sử dụng ngay.</p>
-        </div>
-        <div>
-          <h3 style="margin: 0 0 6px 0; font-size: 0.98rem; color: #0f172a;">3. Khóa học AutoCAD 2D phù hợp cho đối tượng nào?</h3>
-          <p style="margin: 0;">Giáo trình 19 bài giảng được thiết kế thực tế cho sinh viên kỹ thuật, kỹ sư xây dựng, kiến trúc sư và người mới bắt đầu muốn làm chủ kỹ năng triển khai bản vẽ kỹ thuật và in ấn hồ sơ chuẩn TCVN.</p>
-        </div>
-        <div>
-          <h3 style="margin: 0 0 6px 0; font-size: 0.98rem; color: #0f172a;">4. Khi gặp sự cố cài đặt hoặc lỗi bản vẽ được hỗ trợ ra sao?</h3>
-          <p style="margin: 0;">Đội ngũ kỹ thuật hỗ trợ trực tiếp qua Zalo/TeamViewer/UltraViewer và cập nhật miễn phí các bản vá lỗi hoặc nâng cấp tính năng mới theo phản hồi thực tế của người dùng.</p>
-        </div>
-      </div>
-    </div>
-  </section>
 
   <!-- MODAL XEM TRƯỚC PDF TOÀN MÀN HÌNH -->
   <div id="fullscreen-pdf-modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.92); z-index: 2000; flex-direction: column; padding: 14px;" onclick="if(event.target===this) closeFullscreenPdfPreview()">
@@ -1834,12 +1671,22 @@
       document.getElementById('modal-desc').innerText = selectedProduct.description || '';
       document.getElementById('modal-instructions').innerText = selectedProduct.instructions || 'Chưa có hướng dẫn sử dụng chi tiết.';
 
-      document.getElementById('modal-price').innerText = Number(selectedProduct.price).toLocaleString() + 'đ';
+      const priceText = Number(selectedProduct.price).toLocaleString() + 'đ';
+      document.getElementById('modal-price').innerText = priceText;
+      const topPriceEl = document.getElementById('modal-price-top');
+      if (topPriceEl) topPriceEl.innerText = priceText;
+      const topOldPriceEl = document.getElementById('modal-oldprice-top');
       if (selectedProduct.oldPrice) {
-        document.getElementById('modal-oldprice').innerText = Number(selectedProduct.oldPrice).toLocaleString() + 'đ';
+        const oldPriceText = Number(selectedProduct.oldPrice).toLocaleString() + 'đ';
+        document.getElementById('modal-oldprice').innerText = oldPriceText;
         document.getElementById('modal-oldprice').style.display = 'inline';
+        if (topOldPriceEl) {
+          topOldPriceEl.innerText = oldPriceText;
+          topOldPriceEl.style.display = 'inline';
+        }
       } else {
         document.getElementById('modal-oldprice').style.display = 'none';
+        if (topOldPriceEl) topOldPriceEl.style.display = 'none';
       }
 
       const embedUrl = getYouTubeEmbedUrl(selectedProduct.videoUrl);
