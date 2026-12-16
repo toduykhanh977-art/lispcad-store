@@ -227,7 +227,12 @@
 
         <!-- Mục 2: LispCAD -->
         <div id="lispcad">
-          <div class="section-header-title">LispCAD</div>
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px;">
+            <div class="section-header-title" style="margin-bottom: 0;">LispCAD</div>
+            <button type="button" onclick="copyAllLispLink()" style="background: #eff6ff; color: #0284c7; border: 1px solid #bae6fd; padding: 6px 14px; border-radius: 999px; font-size: 0.82rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
+              🔗 Copy link toàn bộ LispCAD
+            </button>
+          </div>
           <div class="lisp-cards-grid" id="lisp-cards-container">
             <!-- Được render động từ Database -->
           </div>
@@ -434,6 +439,17 @@
             ⚡ Mua ngay
           </button>
         </div>
+      </div>
+
+      <!-- CÁC LISPCAD KHÁC ĐỂ CHỌN THÊM VÀO GIỎ CÙNG LÚC -->
+      <div id="modal-other-lisps" style="display: none; margin-top: 24px; padding-top: 20px; border-top: 2px dashed #e2e8f0;">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px;">
+          <h4 style="margin: 0; color: #0f172a; font-size: 1.08rem; font-weight: 800;">🛒 Các LispCAD khác (Chọn thêm vào giỏ hàng cùng 1 lúc)</h4>
+          <button type="button" onclick="closeDetailModal(); openCartDrawer();" style="background: #16a34a; color: #fff; border: none; border-radius: 8px; padding: 7px 14px; font-size: 0.82rem; font-weight: 700; cursor: pointer;">
+            🛍️ Xem Giỏ Hàng &amp; Thanh Toán
+          </button>
+        </div>
+        <div id="modal-other-lisps-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(185px, 1fr)); gap: 12px;"></div>
       </div>
     </div>
   </div>
@@ -1539,26 +1555,17 @@
             </div>
           </div>
 
-          <div class="lisp-item-body">
-            <div class="lisp-item-title">${p.name}</div>
-            <div class="lisp-item-desc">${p.description || 'Tiện ích AutoLisp tự động hóa.'}</div>
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 6px; margin-bottom: 2px;">
-              <div class="lisp-item-price" style="margin: 0;">${Number(p.price).toLocaleString()}đ</div>
-              <div style="font-size: 0.78rem; color: #64748b; display: flex; align-items: center; gap: 4px; background: #f1f5f9; padding: 2px 8px; border-radius: 12px; font-weight: 600;">
-                <span style="color: #0284c7;">📥</span> <span><strong>${Number(p.downloadCount || 0).toLocaleString()}</strong> lượt tải</span>
+          <div class="lisp-item-body" style="display: flex; flex-direction: column; justify-content: space-between; flex: 1; padding: 12px;">
+            <div>
+              <div class="lisp-item-title" style="display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 2.6em; margin-bottom: 6px; font-size: 0.92rem; line-height: 1.35;" title="${p.name}">${p.name}</div>
+              <div style="display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; margin-bottom: 10px;">
+                <div class="lisp-item-price" style="margin: 0; font-size: 1.15rem;">${Number(p.price).toLocaleString()}đ</div>
+                ${p.oldPrice ? `<span style="font-size: 0.78rem; text-decoration: line-through; color: #94a3b8;">${Number(p.oldPrice).toLocaleString()}đ</span>` : ''}
               </div>
             </div>
 
-            <div class="lisp-actions-row" style="gap: 8px;">
-              <button class="btn-detail-outline" onclick="openDetailModal('${p.id}')" style="flex: 1;">
-                👁 Xem chi tiết
-              </button>
-              <button class="btn-add-cart-solid" onclick="event.stopPropagation(); addToCart('${p.id}')" style="flex: 1;">
-                🛒 Thêm vào giỏ
-              </button>
-            </div>
-            <button type="button" onclick="event.stopPropagation(); openShareModal('lisp', '${p.id}')" title="Chia sẻ link lên Facebook / Zalo" style="width: 100%; margin-top: 8px; padding: 7px 12px; border-radius: 8px; border: 1px solid #bae6fd; background: #f0f9ff; color: #0284c7; font-weight: 700; font-size: 0.82rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px;">
-              🔗 Chia sẻ &amp; Lấy link tải
+            <button class="btn-add-cart-solid" onclick="event.stopPropagation(); addToCart('${p.id}')" style="width: 100%; padding: 9px 10px; font-size: 0.86rem; border-radius: 8px; white-space: nowrap;">
+              🛒 Thêm vào giỏ
             </button>
           </div>
         `;
@@ -1748,6 +1755,76 @@
       }
 
       document.getElementById('detail-modal').style.display = 'flex';
+      const modalContent = document.querySelector('#detail-modal .detail-modal-content');
+      if (modalContent) modalContent.scrollTop = 0;
+      renderModalOtherLisps(productId);
+    }
+
+    function renderModalOtherLisps(currentProductId) {
+      const wrap = document.getElementById('modal-other-lisps');
+      const grid = document.getElementById('modal-other-lisps-grid');
+      if (!wrap || !grid) return;
+
+      const others = (allProducts || []).filter(p =>
+        p.id !== currentProductId &&
+        p.id !== 'prod_course_2d' &&
+        p.category !== 'Khóa học' &&
+        !(p.name && p.name.toLowerCase().includes('khóa học'))
+      );
+
+      if (others.length === 0) {
+        wrap.style.display = 'none';
+        return;
+      }
+
+      wrap.style.display = 'block';
+      grid.innerHTML = others.map(p => {
+        const hasImgs = p.images && p.images.length > 0;
+        const imgUrl = hasImgs ? p.images[0] : (p.imageUrl || '');
+        const inCart = cart.some(c => c.id === p.id);
+        return `
+          <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between;">
+            <div onclick="openDetailModal('${p.id}')" style="cursor: pointer;">
+              <div style="height: 105px; background: #091422; overflow: hidden;">
+                ${imgUrl
+                  ? `<img src="${imgUrl}" alt="${p.name}" style="width: 100%; height: 100%; object-fit: cover; display: block;" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1503387762-592deb58ef4e?w=400';">`
+                  : `<div style="height:100%;display:flex;align-items:center;justify-content:center;color:#38bdf8;font-weight:800;font-size:0.82rem;padding:8px;text-align:center;">${p.commands || 'LispCAD'}</div>`}
+              </div>
+              <div style="padding: 10px 10px 4px 10px;">
+                <div style="font-weight: 700; font-size: 0.83rem; color: #0f172a; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 2.25em;" title="${p.name}">${p.name}</div>
+                <div style="font-weight: 800; font-size: 0.98rem; color: #dc2626; margin-top: 4px;">${Number(p.price).toLocaleString()}đ</div>
+              </div>
+            </div>
+            <div style="padding: 6px 10px 10px 10px; display: flex; gap: 6px;">
+              <button type="button" onclick="openDetailModal('${p.id}')" style="padding: 6px 8px; border-radius: 6px; border: 1px solid #cbd5e1; background: #fff; color: #334155; font-size: 0.76rem; font-weight: 700; cursor: pointer;">👁 Xem</button>
+              <button type="button" onclick="addToCartFromOther('${p.id}', this)" style="flex: 1; padding: 6px 8px; border-radius: 6px; border: none; background: ${inCart ? '#16a34a' : '#0284c7'}; color: #fff; font-size: 0.76rem; font-weight: 700; cursor: pointer; white-space: nowrap;">
+                ${inCart ? '✓ Đã thêm' : '🛒 + Giỏ hàng'}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function addToCartFromOther(productId, btnEl) {
+      addToCart(productId);
+      if (btnEl) {
+        btnEl.style.background = '#16a34a';
+        btnEl.textContent = '✓ Đã thêm';
+      }
+    }
+
+    function copyAllLispLink() {
+      const url = window.location.origin + '/?tab=lispcad';
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(() => {
+          showShareToast('✅ Đã copy link toàn bộ LispCAD:<br><span style="color:#38bdf8;font-size:0.82rem;">' + url + '</span>');
+        }).catch(() => {
+          prompt('Copy link toàn bộ LispCAD:', url);
+        });
+      } else {
+        prompt('Copy link toàn bộ LispCAD:', url);
+      }
     }
 
     function closeDetailModal() {
@@ -2159,6 +2236,7 @@
       const params = new URLSearchParams(window.location.search);
       const docId = params.get('doc');
       const lispId = params.get('lisp');
+      const tab = params.get('tab');
       if (docId) {
         const doc = allDocuments.find(d => d.id === docId);
         if (doc) {
@@ -2170,6 +2248,11 @@
         if (prod) {
           openDetailModal(lispId);
         }
+      } else if (tab === 'lispcad' || window.location.hash === '#lispcad') {
+        setTimeout(() => {
+          const el = document.getElementById('lispcad');
+          if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 120);
       }
     }
 
