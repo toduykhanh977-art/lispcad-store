@@ -160,6 +160,11 @@
         📥 Lấy lại link đã mua
       </button>
 
+      <button type="button" id="btn-install-app-nav" onclick="installTinHocClickApp()" style="background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%); color: #ffffff; border: none; border-radius: 20px; padding: 6px 12px; font-size: 0.8rem; font-weight: 700; cursor: pointer; white-space: nowrap; display: flex; align-items: center; gap: 5px; box-shadow: 0 2px 6px rgba(2,132,199,0.28);" title="Cài đặt App TinHocClick về máy tính / điện thoại">
+        <img src="/images/app-icon-192.png" alt="App" style="width: 16px; height: 16px; border-radius: 4px; background: #fff; object-fit: cover;">
+        📲 Tải App
+      </button>
+
       <!-- Nút Giỏ Hàng góc trên bên phải -->
       <div class="cart-btn-wrapper" onclick="openCartDrawer()" title="Xem giỏ hàng">
         <span class="cart-icon-svg">🛒</span>
@@ -182,6 +187,19 @@
   </nav>
 
   <div class="site-wrapper">
+    <!-- THANH HÀNH ĐỘNG NHANH TRÊN CÙNG (HIỂN THỊ RÕ TRÊN CẢ PC & ĐIỆN THOẠI) -->
+    <div style="max-width: 1200px; margin: 12px auto 10px auto; padding: 0 14px;">
+      <div style="display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; align-items: stretch; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 14px; padding: 10px 12px; box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);">
+        <button type="button" id="btn-install-app-hero" onclick="installTinHocClickApp()" style="flex: 1 1 240px; display: flex; align-items: center; justify-content: center; gap: 10px; background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%); color: #ffffff; border: none; border-radius: 12px; padding: 12px 18px; font-size: 0.98rem; font-weight: 800; cursor: pointer; box-shadow: 0 4px 12px rgba(2, 132, 199, 0.32); white-space: nowrap;">
+          <img src="/images/app-icon-192.png" alt="App TinHocClick" style="width: 28px; height: 28px; border-radius: 7px; background: #ffffff; object-fit: cover; border: 1px solid rgba(255,255,255,0.8);">
+          <span>📲 Tải App TinHocClick Về Máy</span>
+        </button>
+        <button type="button" onclick="openOrderLookupModal()" style="flex: 1 1 240px; display: flex; align-items: center; justify-content: center; gap: 8px; background: linear-gradient(135deg, #0d9488 0%, #0f766e 100%); color: #ffffff; border: none; border-radius: 12px; padding: 12px 18px; font-size: 0.98rem; font-weight: 800; cursor: pointer; box-shadow: 0 4px 12px rgba(13, 148, 136, 0.28); white-space: nowrap;">
+          <span>📥 Lấy Lại Link Đã Mua (Nhập SĐT)</span>
+        </button>
+      </div>
+    </div>
+
     <!-- 2. HERO BANNER FULL-WIDTH -->
     <section class="hero-banner-full">
       <img src="/images/banner-tinhoc-click.jpg" alt="Tin Học Click - Đừng làm việc chăm chỉ, hãy làm việc thông minh" class="banner-full-img">
@@ -2547,10 +2565,10 @@
 
     let deferredPwaPrompt = null;
     function hideInstallAppButtons() {
-      const b1 = document.getElementById('btn-install-app-top');
-      const b2 = document.getElementById('btn-install-app-side');
-      if (b1) b1.style.display = 'none';
-      if (b2) b2.style.display = 'none';
+      ['btn-install-app-nav', 'btn-install-app-hero', 'btn-install-app-top', 'btn-install-app-side'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.style.display = 'none';
+      });
     }
 
     if (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) {
