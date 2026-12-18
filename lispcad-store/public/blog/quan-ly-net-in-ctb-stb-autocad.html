@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hướng dẫn thiết lập bảng nét in CTB chuẩn kỹ thuật giúp bản vẽ PDF sắc nét | AutoCAD Tin Học Click</title>
+  <meta name="description" content="Hướng dẫn chi tiết cách tạo và chỉnh sửa bảng nét in CTB (Plot Style Table) trong AutoCAD: phân cấp độ dày nét tường, thép, dim, hatch và xử lý lỗi in không ra nét mảnh.">
+  <meta name="google-adsense-account" content="ca-pub-4552616057910500">
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4552616057910500" crossorigin="anonymous"></script>
+  <style>
+    body { margin: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background: #f8fafc; color: #1e293b; line-height: 1.75; }
+    .blog-nav { background: #ffffff; border-bottom: 1px solid #e2e8f0; padding: 12px 20px; position: sticky; top: 0; z-index: 50; }
+    .blog-nav-inner { max-width: 1100px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+    .blog-brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: #0f172a; font-weight: 800; font-size: 1.05rem; }
+    .blog-brand-badge { width: 32px; height: 32px; border-radius: 8px; background: #0284c7; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 900; }
+    .blog-menu { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; }
+    .blog-menu a { text-decoration: none; color: #334155; font-weight: 600; font-size: 0.92rem; padding: 6px 10px; border-radius: 6px; }
+    .blog-menu a:hover, .blog-menu a.active { background: #e0f2fe; color: #0369a1; }
+    .container { max-width: 920px; margin: 28px auto; padding: 0 18px; }
+    .article-box { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 30px 28px; box-shadow: 0 4px 16px rgba(15,23,42,0.04); }
+    .breadcrumb { font-size: 0.85rem; color: #64748b; margin-bottom: 14px; }
+    .breadcrumb a { color: #0284c7; text-decoration: none; }
+    .post-tag { display: inline-block; background: #e0f2fe; color: #0369a1; font-size: 0.76rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; margin-bottom: 10px; }
+    .article-box h1 { font-size: 1.75rem; color: #0f172a; line-height: 1.3; margin: 0 0 10px 0; }
+    .article-meta { font-size: 0.85rem; color: #64748b; margin-bottom: 22px; padding-bottom: 14px; border-bottom: 1px solid #e2e8f0; }
+    .article-box h2 { font-size: 1.28rem; color: #0369a1; margin: 26px 0 10px 0; }
+    .article-box h3 { font-size: 1.06rem; color: #0f172a; margin: 18px 0 8px 0; }
+    .article-box ul, .article-box ol { padding-left: 22px; }
+    .article-box li { margin-bottom: 7px; }
+    .tip-box { background: #f0f9ff; border-left: 4px solid #0284c7; padding: 14px 16px; border-radius: 0 8px 8px 0; margin: 18px 0; font-size: 0.94rem; }
+    .warn-box { background: #fffbeb; border-left: 4px solid #d97706; padding: 14px 16px; border-radius: 0 8px 8px 0; margin: 18px 0; font-size: 0.94rem; }
+    table.cmd-table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 0.92rem; }
+    table.cmd-table th, table.cmd-table td { border: 1px solid #cbd5e1; padding: 9px 12px; text-align: left; }
+    table.cmd-table th { background: #f1f5f9; color: #0f172a; }
+    code { background: #f1f5f9; color: #0f172a; padding: 2px 6px; border-radius: 4px; font-family: Consolas, monospace; font-size: 0.9em; }
+    .related-box { margin-top: 30px; padding-top: 20px; border-top: 1px solid #e2e8f0; }
+    .blog-footer { background: #0f172a; color: #cbd5e1; padding: 26px 20px; margin-top: 48px; text-align: center; font-size: 0.88rem; }
+    .blog-footer a { color: #38bdf8; text-decoration: none; margin: 0 10px; }
+  </style>
+</head>
+<body>
+  <header class="blog-nav">
+    <div class="blog-nav-inner">
+      <a href="/" class="blog-brand"><div class="blog-brand-badge">A</div><span>AutoCAD Tin Học Click</span></a>
+      <nav class="blog-menu">
+        <a href="/">🏠 Trang chủ</a><a href="/course.html">🎓 Khóa học</a><a href="/learn.html">📘 Học AutoCAD</a><a href="/blog.html" class="active">📚 Kiến thức AutoCAD</a><a href="/about.html">ℹ️ Giới thiệu</a><a href="/contact.html">📩 Liên hệ</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <article class="article-box" id="post-article">
+      <div class="breadcrumb"><a href="/">Trang chủ</a> &rsaquo; <a href="/blog.html">Kiến thức AutoCAD</a> &rsaquo; <span>Chuẩn TCVN &amp; In ấn</span></div>
+      <span class="post-tag">Chuẩn TCVN &amp; In ấn</span>
+      <h1>Hướng dẫn thiết lập bảng nét in CTB chuẩn kỹ thuật giúp bản vẽ PDF sắc nét</h1>
+      <div class="article-meta">Cập nhật: 19/12/2026 &bull; 6 phút đọc &bull; Tác giả: Kỹ thuật AutoCAD Tin Học Click</div>
+
+      <p>Sự khác biệt rõ rệt nhất giữa một bản vẽ kỹ thuật chuyên nghiệp và một bản vẽ nghiệp dư nằm ở <strong>độ tương phản của nét in</strong>. Khi xuất ra PDF hoặc in ra giấy A3, nét cắt tường/thép phải đậm rõ ràng, nét thấy trung bình, còn nét trục, nét Dim và nét Hatch phải thật mảnh để người thi công ngoài công trường đọc không bị rối mắt.</p>
+      <p>Trong AutoCAD, bảng quản lý độ dày và màu sắc nét in theo màu đối tượng được gọi là file <strong>CTB (Color-Dependent Plot Style Table)</strong>.</p>
+
+      <h2>1. Nguyên lý hoạt động của file nét in CTB</h2>
+      <p>AutoCAD quy ước 255 màu chuẩn (Index Color 1 đến 255). Khi bạn gán màu cho từng Layer (ví dụ màu Đỏ số 1 cho Dim, màu Vàng số 2 cho Text, màu Xanh lá số 3 cho Cửa...), file CTB sẽ quy định: <em>"Khi in, màu số 1 sẽ ra màu Đen (Black) với độ dày 0.13mm, màu số 7 sẽ ra màu Đen với độ dày 0.35mm..."</em>.</p>
+
+      <h2>2. Bảng phân cấp độ dày nét in chuẩn TCVN khuyên dùng</h2>
+      <p>Dưới đây là cấu hình CTB tiêu chuẩn được đa số công ty tư vấn thiết kế Kiến trúc – Kết cấu áp dụng cho khổ giấy A3:</p>
+      <table class="cmd-table">
+        <thead>
+          <tr><th>Nhóm màu / Số màu</th><th>Đối tượng thường dùng</th><th>Màu khi in</th><th>Độ dày (Lineweight)</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Màu 1 (Red)</td><td>Nét Dim kích thước, nét mảnh</td><td>Black</td><td><code>0.09 – 0.13 mm</code></td></tr>
+          <tr><td>Màu 2 (Yellow)</td><td>Chữ ghi chú nhỏ, ký hiệu</td><td>Black</td><td><code>0.15 – 0.18 mm</code></td></tr>
+          <tr><td>Màu 3 (Green)</td><td>Cửa đi, cửa sổ, nội thất</td><td>Black</td><td><code>0.15 mm</code></td></tr>
+          <tr><td>Màu 4 (Cyan)</td><td>Nét thấy kiến trúc, nét dầm/sàn</td><td>Black</td><td><code>0.20 – 0.25 mm</code></td></tr>
+          <tr><td>Màu 6 (Magenta)</td><td>Thép chủ (Kết cấu) / Nét cắt đậm</td><td>Black</td><td><code>0.35 – 0.45 mm</code></td></tr>
+          <tr><td>Màu 7 (White/Black)</td><td>Nét cắt tường, cột, khung tên</td><td>Black</td><td><code>0.30 – 0.35 mm</code></td></tr>
+          <tr><td>Màu 8, 9 (Gray)</td><td>Nét lưới trục, Hatch vật liệu, nền mờ</td><td>Use object color (hoặc Gray)</td><td><code>0.05 – 0.09 mm</code> (Screening 50–60%)</td></tr>
+        </tbody>
+      </table>
+
+      <h2>3. Cách tạo và chỉnh sửa bảng nét in CTB trong 3 phút</h2>
+      <ol>
+        <li>Nhấn <code>Ctrl + P</code> để mở hộp thoại in (Plot).</li>
+        <li>Nhìn lên góc trên bên phải mục <strong>Plot style table (pen assignments)</strong> &rarr; chọn <code>monochrome.ctb</code> (bảng in đen trắng mặc định) &rarr; bấm biểu tượng chiếc bút/cờ lê bên cạnh để mở trình chỉnh sửa <em>Plot Style Table Editor</em>.</li>
+        <li>Chọn tab <strong>Form View</strong>. Giữ phím <code>Shift</code> để chọn từ <code>Color 1</code> đến <code>Color 255</code>, đặt <strong>Color = Black</strong> (để toàn bộ bản vẽ in ra màu đen).</li>
+        <li>Sau đó giữ riêng các màu xám <code>Color 8</code>, <code>Color 9</code> (hoặc <code>250–254</code>) đổi <strong>Color = Use object color</strong> hoặc giảm <strong>Screening = 50</strong> để nét trục và Hatch in ra màu xám nhạt rất sang.</li>
+        <li>Chỉnh lần lượt <strong>Lineweight</strong> cho các màu chính (1, 2, 3, 4, 6, 7...) theo bảng trên.</li>
+        <li>Bấm <strong>Save As...</strong> để lưu thành tên riêng (VD: <code>TinHocClick_A3.ctb</code>) rồi bấm <strong>Save &amp; Close</strong>.</li>
+      </ol>
+
+      <div class="warn-box">
+        <strong>Tại sao đã chỉnh CTB nhưng in PDF vẫn bị màu xanh đỏ, không ra đen trắng?</strong><br>
+        Nguyên nhân 99% là do đối tượng trên bản vẽ của bạn đang dùng hệ màu <strong>True Color</strong> (RGB kiểu <code>255,120,0</code>) hoặc <strong>Color Book</strong> thay vì <strong>Index Color (1–255)</strong>! Bảng CTB chỉ tác động lên các màu Index Color 1–255; mọi đối tượng gán True Color khi in sẽ giữ nguyên màu gốc. Hãy chọn lại màu Layer về tab <em>Index Color</em> để CTB hoạt động đúng.
+      </div>
+
+      <h2>4. Mẹo giữ bản vẽ đồng bộ khi gửi sang máy khác</h2>
+      <p>File <code>.ctb</code> nằm ở thư mục riêng của AutoCAD trên máy bạn (gõ lệnh <code>STYLESMANAGER</code> để mở nhanh thư mục chứa file CTB). Khi gửi file <code>.dwg</code> cho đồng nghiệp hoặc ra tiệm in, bạn nên đính kèm cả file <code>.ctb</code> hoặc dùng lệnh <code>ETRANSMIT</code> để AutoCAD tự đóng gói toàn bộ DWG + Font + CTB + Xref vào một file ZIP duy nhất.</p>
+
+      <div class="related-box">
+        <h3>📖 Bài viết liên quan bạn nên xem</h3>
+        <ul>
+          <li><a href="/blog/in-hang-loat-autocad-sang-pdf.html" style="color: #0284c7; text-decoration: none; font-weight: 600;">Cách in hàng loạt nhiều bản vẽ AutoCAD sang PDF nhanh, chuẩn khung tên</a></li>
+          <li><a href="/blog/thiet-lap-layer-dim-text-tcvn.html" style="color: #0284c7; text-decoration: none; font-weight: 600;">Hướng dẫn thiết lập Layer, Dim, Text theo tỷ lệ bản vẽ chuẩn TCVN</a></li>
+          <li><a href="/blog/cach-su-dung-layout-viewport-autocad.html" style="color: #0284c7; text-decoration: none; font-weight: 600;">Cách dùng Layout và Viewport trình bày nhiều tỷ lệ bản vẽ</a></li>
+        </ul>
+      </div>
+    </article>
+    <div id="thc-pass-unlock-box"></div>
+  </main>
+  <script src="/js/blog-pass-timer.js"></script>
+  <footer class="blog-footer">
+    <div style="font-weight: 700; color: #fff; margin-bottom: 8px;">AutoCAD Tin Học Click (tinhocclick.com)</div>
+    <div style="margin-bottom: 8px;">
+      <a href="/">Trang chủ</a><a href="/blog.html">Kiến thức AutoCAD</a><a href="/about.html">Giới thiệu</a><a href="/contact.html">Liên hệ</a><a href="/privacy.html">Chính sách bảo mật</a><a href="/terms.html">Điều khoản sử dụng</a>
+    </div>
+    <div style="color: #64748b; font-size: 0.82rem;">Hỗ trợ kỹ thuật: khanhksxd30@gmail.com | Zalo: 0329.778.016</div>
+  </footer>
+</body>
+</html>

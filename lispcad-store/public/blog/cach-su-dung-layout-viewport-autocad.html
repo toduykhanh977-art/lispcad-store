@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cách dùng Layout và Viewport trình bày nhiều tỷ lệ bản vẽ trong AutoCAD | AutoCAD Tin Học Click</title>
+  <meta name="description" content="Hướng dẫn làm chủ không gian Layout (Paper Space) và Viewport (MV) trong AutoCAD để dàn trang nhiều tỷ lệ 1/100, 1/50, 1/20 trên cùng một khung tên chuẩn in ấn.">
+  <meta name="google-adsense-account" content="ca-pub-4552616057910500">
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4552616057910500" crossorigin="anonymous"></script>
+  <style>
+    body { margin: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background: #f8fafc; color: #1e293b; line-height: 1.75; }
+    .blog-nav { background: #ffffff; border-bottom: 1px solid #e2e8f0; padding: 12px 20px; position: sticky; top: 0; z-index: 50; }
+    .blog-nav-inner { max-width: 1100px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+    .blog-brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: #0f172a; font-weight: 800; font-size: 1.05rem; }
+    .blog-brand-badge { width: 32px; height: 32px; border-radius: 8px; background: #0284c7; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 900; }
+    .blog-menu { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; }
+    .blog-menu a { text-decoration: none; color: #334155; font-weight: 600; font-size: 0.92rem; padding: 6px 10px; border-radius: 6px; }
+    .blog-menu a:hover, .blog-menu a.active { background: #e0f2fe; color: #0369a1; }
+    .container { max-width: 920px; margin: 28px auto; padding: 0 18px; }
+    .article-box { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 30px 28px; box-shadow: 0 4px 16px rgba(15,23,42,0.04); }
+    .breadcrumb { font-size: 0.85rem; color: #64748b; margin-bottom: 14px; }
+    .breadcrumb a { color: #0284c7; text-decoration: none; }
+    .post-tag { display: inline-block; background: #e0f2fe; color: #0369a1; font-size: 0.76rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; margin-bottom: 10px; }
+    .article-box h1 { font-size: 1.75rem; color: #0f172a; line-height: 1.3; margin: 0 0 10px 0; }
+    .article-meta { font-size: 0.85rem; color: #64748b; margin-bottom: 22px; padding-bottom: 14px; border-bottom: 1px solid #e2e8f0; }
+    .article-box h2 { font-size: 1.28rem; color: #0369a1; margin: 26px 0 10px 0; }
+    .article-box h3 { font-size: 1.06rem; color: #0f172a; margin: 18px 0 8px 0; }
+    .article-box ul, .article-box ol { padding-left: 22px; }
+    .article-box li { margin-bottom: 7px; }
+    .tip-box { background: #f0f9ff; border-left: 4px solid #0284c7; padding: 14px 16px; border-radius: 0 8px 8px 0; margin: 18px 0; font-size: 0.94rem; }
+    .warn-box { background: #fffbeb; border-left: 4px solid #d97706; padding: 14px 16px; border-radius: 0 8px 8px 0; margin: 18px 0; font-size: 0.94rem; }
+    table.cmd-table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 0.92rem; }
+    table.cmd-table th, table.cmd-table td { border: 1px solid #cbd5e1; padding: 9px 12px; text-align: left; }
+    table.cmd-table th { background: #f1f5f9; color: #0f172a; }
+    code { background: #f1f5f9; color: #0f172a; padding: 2px 6px; border-radius: 4px; font-family: Consolas, monospace; font-size: 0.9em; }
+    .related-box { margin-top: 30px; padding-top: 20px; border-top: 1px solid #e2e8f0; }
+    .blog-footer { background: #0f172a; color: #cbd5e1; padding: 26px 20px; margin-top: 48px; text-align: center; font-size: 0.88rem; }
+    .blog-footer a { color: #38bdf8; text-decoration: none; margin: 0 10px; }
+  </style>
+</head>
+<body>
+  <header class="blog-nav">
+    <div class="blog-nav-inner">
+      <a href="/" class="blog-brand"><div class="blog-brand-badge">A</div><span>AutoCAD Tin Học Click</span></a>
+      <nav class="blog-menu">
+        <a href="/">🏠 Trang chủ</a><a href="/course.html">🎓 Khóa học</a><a href="/learn.html">📘 Học AutoCAD</a><a href="/blog.html" class="active">📚 Kiến thức AutoCAD</a><a href="/about.html">ℹ️ Giới thiệu</a><a href="/contact.html">📩 Liên hệ</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <article class="article-box" id="post-article">
+      <div class="breadcrumb"><a href="/">Trang chủ</a> &rsaquo; <a href="/blog.html">Kiến thức AutoCAD</a> &rsaquo; <span>Dàn trang &amp; In ấn</span></div>
+      <span class="post-tag">Dàn trang &amp; In ấn</span>
+      <h1>Cách dùng Layout và Viewport trình bày nhiều tỷ lệ bản vẽ trên cùng một khung tên</h1>
+      <div class="article-meta">Cập nhật: 19/12/2026 &bull; 7 phút đọc &bull; Tác giả: Kỹ thuật AutoCAD Tin Học Click</div>
+
+      <p>Nhiều người mới học AutoCAD thường vẽ toàn bộ cả công trình lẫn khung tên trên không gian <strong>Model</strong>, sau đó phóng to khung tên lên 100 lần cho tỷ lệ 1/100 rồi lại scale từng chi tiết nhỏ lên 5 lần để nhét vào khung. Cách làm này khiến kích thước thật bị sai lệch khi đo kiểm, dễ nhầm lẫn lúc sửa bản vẽ.</p>
+      <p>Phương pháp chuyên nghiệp chuẩn quốc tế là: <strong>Vẽ mọi thứ đúng tỷ lệ thật 1:1 bên Model</strong>, còn việc dàn trang, ghép nhiều tỷ lệ (1/100, 1/50, 1/20) vào khung tên A3/A1 sẽ thực hiện hoàn toàn bên <strong>Layout (Paper Space)</strong> thông qua các khung nhìn <strong>Viewport</strong>.</p>
+
+      <h2>1. Thiết lập trang giấy chuẩn cho Layout (Page Setup Manager)</h2>
+      <ol>
+        <li>Chuyển sang tab <code>Layout1</code> ở góc dưới bên trái màn hình. Xóa bỏ khung Viewport mặc định (nếu có).</li>
+        <li>Click chuột phải vào tên tab <code>Layout1</code> &rarr; chọn <strong>Page Setup Manager &rarr; Modify...</strong></li>
+        <li>Chọn máy in <code>DWG To PDF.pc3</code>, khổ giấy <code>ISO full bleed A3 (420.00 x 297.00 MM)</code>.</li>
+        <li>Ở mục <em>Plot area</em> chọn <strong>Layout</strong>, mục <em>Plot scale</em> để chuẩn <code>1:1</code> (1 mm = 1 unit).</li>
+        <li>Vẽ hoặc chèn khung tên A3 kích thước đúng <code>420 x 297</code> (trừ lề 10–15mm) vào ngay trang giấy trắng vừa thiết lập.</li>
+      </ol>
+
+      <h2>2. Tạo khung nhìn Viewport (Lệnh MV) và đặt tỷ lệ chuẩn</h2>
+      <p><strong>Viewport</strong> đóng vai trò như một ô cửa sổ nhìn xuyên từ trang giấy Layout sang bản vẽ đang nằm bên Model:</p>
+      <ol>
+        <li>Tạo riêng một Layer tên <code>Defpoints</code> (hoặc <code>Viewport</code> và bấm tắt biểu tượng máy in trong Layer Properties) để khung viền Viewport không bị in ra giấy.</li>
+        <li>Gõ lệnh <code>MV</code> (<code>MVIEW</code>) &rarr; quét 2 điểm chéo để tạo khung chữ nhật bên trong khung tên.</li>
+        <li>Click đúp chuột vào bên trong khung vừa tạo để kích hoạt không gian Model xuyên qua Viewport (lúc này viền khung sẽ đậm lên).</li>
+        <li>Đặt tỷ lệ bằng lệnh Zoom chuẩn: gõ <code>Z</code> &rarr; Enter &rarr; nhập hệ số theo công thức <code>1/Tỷ_lệxp</code> (nếu vẽ mm bên Model) hoặc <code>1000/Tỷ_lệxp</code> (nếu vẽ mét bên Model).</li>
+      </ol>
+
+      <table class="cmd-table">
+        <thead>
+          <tr><th>Tỷ lệ bản vẽ cần trình bày</th><th>Lệnh Zoom (Vẽ mm bên Model)</th><th>Lệnh Zoom (Vẽ mét bên Model)</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>1/100</code></td><td><code>Z</code> &rarr; <code>1/100xp</code> (hoặc <code>0.01xp</code>)</td><td><code>Z</code> &rarr; <code>1000/100xp</code> (<code>10xp</code>)</td></tr>
+          <tr><td><code>1/50</code></td><td><code>Z</code> &rarr; <code>1/50xp</code> (hoặc <code>0.02xp</code>)</td><td><code>Z</code> &rarr; <code>1000/50xp</code> (<code>20xp</code>)</td></tr>
+          <tr><td><code>1/20</code></td><td><code>Z</code> &rarr; <code>1/20xp</code> (hoặc <code>0.05xp</code>)</td><td><code>Z</code> &rarr; <code>1000/20xp</code> (<code>50xp</code>)</td></tr>
+          <tr><td><code>1/200</code></td><td><code>Z</code> &rarr; <code>1/200xp</code> (hoặc <code>0.005xp</code>)</td><td><code>Z</code> &rarr; <code>1000/200xp</code> (<code>5xp</code>)</td></tr>
+        </tbody>
+      </table>
+
+      <h2>3. Khóa Viewport để không bị lệch tỷ lệ khi lăn chuột</h2>
+      <p>Lỗi phổ biến nhất khi dùng Layout là quên khóa Viewport: bạn lỡ tay lăn con lăn chuột khi đang ở trong khung nhìn làm bản vẽ bị phóng to/thu nhỏ sai lệch tỷ lệ. Hãy khắc phục ngay bằng 2 cách:</p>
+      <ul>
+        <li>Chọn viền Viewport &rarr; nhìn xuống góc dưới bên phải thanh trạng thái &rarr; bấm biểu tượng <strong>ổ khóa (Lock/Unlock Viewport)</strong>.</li>
+        <li>Hoặc chọn viền Viewport &rarr; mở bảng Properties (<code>Ctrl + 1</code>) &rarr; đổi mục <strong>Display locked</strong> thành <code>Yes</code>.</li>
+      </ul>
+
+      <div class="tip-box">
+        <strong>Mẹo quản lý Layer riêng cho từng Viewport (VP Freeze):</strong> Trên cùng một mặt bằng ở Model, bạn có thể tạo 2 Viewport khác nhau bên Layout: Viewport bên trái tắt layer <em>Nội thất</em> để làm bản vẽ <em>Kết cấu</em>, Viewport bên phải giữ nguyên để làm bản vẽ <em>Kiến trúc</em>! Chỉ cần click đúp vào trong Viewport cần chỉnh &rarr; mở bảng <code>LA</code> &rarr; bấm biểu tượng <strong>VP Freeze</strong> (hình mặt trời + ô vuông) ở layer muốn ẩn riêng trong khung đó.
+      </div>
+
+      <h2>4. Cắt xén khung nhìn hình đa giác hoặc hình tròn</h2>
+      <p>Ngoài khung chữ nhật mặc định, bạn có thể tạo khung Viewport hình tròn để phóng to nút giao thép hoặc chi tiết góc tường:</p>
+      <ol>
+        <li>Vẽ một hình tròn <code>Circle</code> hoặc đa giác kín <code>Polyline</code> trên Layout.</li>
+        <li>Gõ <code>MV</code> &rarr; gõ chữ <code>O</code> (Object) &rarr; Enter &rarr; click vào hình tròn vừa vẽ. Ngay lập tức hình tròn đó biến thành một khung Viewport trích chi tiết chuyên nghiệp.</li>
+      </ol>
+
+      <div class="related-box">
+        <h3>📖 Bài viết liên quan bạn nên xem</h3>
+        <ul>
+          <li><a href="/blog/in-hang-loat-autocad-sang-pdf.html" style="color: #0284c7; text-decoration: none; font-weight: 600;">Cách in hàng loạt nhiều bản vẽ AutoCAD sang PDF nhanh, chuẩn khung tên</a></li>
+          <li><a href="/blog/quan-ly-net-in-ctb-stb-autocad.html" style="color: #0284c7; text-decoration: none; font-weight: 600;">Hướng dẫn thiết lập bảng nét in CTB chuẩn kỹ thuật giúp bản vẽ PDF sắc nét</a></li>
+          <li><a href="/blog/tao-va-su-dung-annotative-text-dim.html" style="color: #0284c7; text-decoration: none; font-weight: 600;">Hướng dẫn dùng Annotative cho Text, Dim, Hatch tự động nhảy tỷ lệ</a></li>
+        </ul>
+      </div>
+    </article>
+    <div id="thc-pass-unlock-box"></div>
+  </main>
+  <script src="/js/blog-pass-timer.js"></script>
+  <footer class="blog-footer">
+    <div style="font-weight: 700; color: #fff; margin-bottom: 8px;">AutoCAD Tin Học Click (tinhocclick.com)</div>
+    <div style="margin-bottom: 8px;">
+      <a href="/">Trang chủ</a><a href="/blog.html">Kiến thức AutoCAD</a><a href="/about.html">Giới thiệu</a><a href="/contact.html">Liên hệ</a><a href="/privacy.html">Chính sách bảo mật</a><a href="/terms.html">Điều khoản sử dụng</a>
+    </div>
+    <div style="color: #64748b; font-size: 0.82rem;">Hỗ trợ kỹ thuật: khanhksxd30@gmail.com | Zalo: 0329.778.016</div>
+  </footer>
+</body>
+</html>

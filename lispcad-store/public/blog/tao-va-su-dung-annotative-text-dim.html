@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hướng dẫn dùng Annotative cho Text, Dim, Hatch tự động nhảy tỷ lệ trong Layout | AutoCAD Tin Học Click</title>
+  <meta name="description" content="Cách bật và sử dụng tính năng Annotative trong AutoCAD cho chữ (Text), kích thước (Dimension) và Hatch để trình bày nhiều tỷ lệ trên Layout mà chữ luôn đều nhau khi in.">
+  <meta name="google-adsense-account" content="ca-pub-4552616057910500">
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4552616057910500" crossorigin="anonymous"></script>
+  <style>
+    body { margin: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background: #f8fafc; color: #1e293b; line-height: 1.75; }
+    .blog-nav { background: #ffffff; border-bottom: 1px solid #e2e8f0; padding: 12px 20px; position: sticky; top: 0; z-index: 50; }
+    .blog-nav-inner { max-width: 1100px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+    .blog-brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: #0f172a; font-weight: 800; font-size: 1.05rem; }
+    .blog-brand-badge { width: 32px; height: 32px; border-radius: 8px; background: #0284c7; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 900; }
+    .blog-menu { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; }
+    .blog-menu a { text-decoration: none; color: #334155; font-weight: 600; font-size: 0.92rem; padding: 6px 10px; border-radius: 6px; }
+    .blog-menu a:hover, .blog-menu a.active { background: #e0f2fe; color: #0369a1; }
+    .container { max-width: 920px; margin: 28px auto; padding: 0 18px; }
+    .article-box { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 30px 28px; box-shadow: 0 4px 16px rgba(15,23,42,0.04); }
+    .breadcrumb { font-size: 0.85rem; color: #64748b; margin-bottom: 14px; }
+    .breadcrumb a { color: #0284c7; text-decoration: none; }
+    .post-tag { display: inline-block; background: #e0f2fe; color: #0369a1; font-size: 0.76rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; margin-bottom: 10px; }
+    .article-box h1 { font-size: 1.75rem; color: #0f172a; line-height: 1.3; margin: 0 0 10px 0; }
+    .article-meta { font-size: 0.85rem; color: #64748b; margin-bottom: 22px; padding-bottom: 14px; border-bottom: 1px solid #e2e8f0; }
+    .article-box h2 { font-size: 1.28rem; color: #0369a1; margin: 26px 0 10px 0; }
+    .article-box h3 { font-size: 1.06rem; color: #0f172a; margin: 18px 0 8px 0; }
+    .article-box ul, .article-box ol { padding-left: 22px; }
+    .article-box li { margin-bottom: 7px; }
+    .tip-box { background: #f0f9ff; border-left: 4px solid #0284c7; padding: 14px 16px; border-radius: 0 8px 8px 0; margin: 18px 0; font-size: 0.94rem; }
+    .warn-box { background: #fffbeb; border-left: 4px solid #d97706; padding: 14px 16px; border-radius: 0 8px 8px 0; margin: 18px 0; font-size: 0.94rem; }
+    code { background: #f1f5f9; color: #0f172a; padding: 2px 6px; border-radius: 4px; font-family: Consolas, monospace; font-size: 0.9em; }
+    .related-box { margin-top: 30px; padding-top: 20px; border-top: 1px solid #e2e8f0; }
+    .blog-footer { background: #0f172a; color: #cbd5e1; padding: 26px 20px; margin-top: 48px; text-align: center; font-size: 0.88rem; }
+    .blog-footer a { color: #38bdf8; text-decoration: none; margin: 0 10px; }
+  </style>
+</head>
+<body>
+  <header class="blog-nav">
+    <div class="blog-nav-inner">
+      <a href="/" class="blog-brand"><div class="blog-brand-badge">A</div><span>AutoCAD Tin Học Click</span></a>
+      <nav class="blog-menu">
+        <a href="/">🏠 Trang chủ</a><a href="/course.html">🎓 Khóa học</a><a href="/learn.html">📘 Học AutoCAD</a><a href="/blog.html" class="active">📚 Kiến thức AutoCAD</a><a href="/about.html">ℹ️ Giới thiệu</a><a href="/contact.html">📩 Liên hệ</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <article class="article-box" id="post-article">
+      <div class="breadcrumb"><a href="/">Trang chủ</a> &rsaquo; <a href="/blog.html">Kiến thức AutoCAD</a> &rsaquo; <span>Chuẩn TCVN &amp; Layout</span></div>
+      <span class="post-tag">Chuẩn TCVN &amp; Layout</span>
+      <h1>Hướng dẫn dùng Annotative cho Text, Dim, Hatch tự động nhảy tỷ lệ trong Layout</h1>
+      <div class="article-meta">Cập nhật: 19/12/2026 &bull; 6 phút đọc &bull; Tác giả: Kỹ thuật AutoCAD Tin Học Click</div>
+
+      <p>Khi trình bày bản vẽ bằng Layout với nhiều tỷ lệ khác nhau (ví dụ mặt bằng tổng thể <code>1/100</code> đặt cạnh chi tiết cầu thang <code>1/25</code>), vấn đề đau đầu nhất là kích thước chữ và đường Dim: nếu tạo Text cao <code>250mm</code> cho khung 1/100 thì khi phóng sang khung 1/25 chữ lại to gấp 4 lần, phải tạo hàng loạt DimStyle và TextStyle riêng cho từng tỷ lệ.</p>
+      <p>Tính năng <strong>Annotative</strong> sinh ra để giải quyết bài toán này: bạn chỉ cần dùng <strong>1 DimStyle và 1 TextStyle duy nhất</strong>, khai báo đúng chiều cao chữ muốn in ra trên giấy (ví dụ <code>2.5mm</code>), AutoCAD sẽ tự động nhân hệ số theo từng Viewport trên Layout để khi in ra giấy, mọi dòng chữ ở mọi tỷ lệ đều cao bằng nhau tăm tắp.</p>
+
+      <h2>1. Thiết lập TextStyle và DimStyle dạng Annotative</h2>
+      <h3>Thiết lập TextStyle Annotative</h3>
+      <ol>
+        <li>Gõ lệnh <code>ST</code> (<code>STYLE</code>) &rarr; bấm <strong>New...</strong> đặt tên <code>Text_Anno</code>.</li>
+        <li>Tích vào ô <strong>Annotative</strong> (biểu tượng thước ê-ke màu xanh).</li>
+        <li>Ở ô <strong>Paper Text Height</strong>: nhập đúng chiều cao chữ khi in ra giấy, ví dụ <code>2.5</code> (mm).</li>
+      </ol>
+
+      <h3>Thiết lập DimStyle Annotative</h3>
+      <ol>
+        <li>Gõ lệnh <code>D</code> (<code>DIMSTYLE</code>) &rarr; bấm <strong>New...</strong> đặt tên <code>Dim_Anno</code>.</li>
+        <li>Sang tab <strong>Fit</strong> &rarr; tích chọn vào ô <strong>Annotative</strong>.</li>
+        <li>Sang tab <strong>Text</strong> &rarr; chọn TextStyle là <code>Text_Anno</code> (hoặc đặt Text height = <code>2.5</code>). Các thông số mũi tên, khoảng cách chân Dim đều nhập đúng kích thước thật trên giấy (1.5 – 2.5mm).</li>
+      </ol>
+
+      <h2>2. Cách gán tỷ lệ và hiển thị trong Viewport</h2>
+      <ol>
+        <li>Bên không gian Model, nhìn xuống góc dưới bên phải thanh trạng thái có mục <strong>Annotation Scale</strong> (mặc định là <code>1:1</code>). Đổi sang tỷ lệ bạn đang vẽ, ví dụ <code>1:100</code>.</li>
+        <li>Khi bạn viết Text hoặc đo Dim bằng Style Annotative, đối tượng đó sẽ tự mang tỷ lệ <code>1:100</code>.</li>
+        <li>Nếu một đoạn Dim cần hiển thị ở <strong>cả Viewport 1:100 và Viewport 1:50</strong>: chọn đối tượng Dim đó &rarr; mở Properties (<code>Ctrl + 1</code>) &rarr; mục <em>Annotative scale</em> &rarr; bấm <strong>Add...</strong> thêm <code>1:50</code>. Khi sang Layout, Viewport 1/100 sẽ hiện Dim theo tỷ lệ 1/100, còn Viewport 1/50 sẽ tự co Dim lại đúng tỷ lệ 1/50!</li>
+      </ol>
+
+      <div class="warn-box">
+        <strong>Mẹo tránh lỗi "chữ biến mất" khi sang Layout:</strong> Theo mặc định, một Viewport tỷ lệ <code>1:50</code> sẽ <strong>ẩn</strong> toàn bộ Text/Dim Annotative chỉ có tỷ lệ <code>1:100</code>. Nếu bạn muốn hiển thị tạm để kiểm tra, hãy bật biểu tượng hình bóng đèn nhỏ <em>Show Annotation Objects (<code>ANNOALLVISIBLE = 1</code>)</em> ở góc dưới bên phải màn hình, hoặc thêm tỷ lệ của Viewport vào đối tượng đó.
+      </div>
+
+      <h2>3. Dùng Annotative cho Hatch vật liệu</h2>
+      <p>Khi gõ lệnh <code>H</code> (Hatch), trên thanh Ribbon có nút <strong>Annotative</strong>. Khi bật nút này, độ thưa dày của nét gạch/bê tông sẽ tự động co giãn theo tỷ lệ của từng Viewport, giúp mật độ nét Hatch khi in ra giấy luôn đồng đều và đẹp mắt ở mọi tỷ lệ.</p>
+
+      <div class="related-box">
+        <h3>📖 Bài viết liên quan bạn nên xem</h3>
+        <ul>
+          <li><a href="/blog/cach-su-dung-layout-viewport-autocad.html" style="color: #0284c7; text-decoration: none; font-weight: 600;">Cách dùng Layout và Viewport trình bày nhiều tỷ lệ bản vẽ</a></li>
+          <li><a href="/blog/thiet-lap-layer-dim-text-tcvn.html" style="color: #0284c7; text-decoration: none; font-weight: 600;">Hướng dẫn thiết lập Layer, Dim, Text theo tỷ lệ bản vẽ chuẩn TCVN</a></li>
+          <li><a href="/blog/quan-ly-net-in-ctb-stb-autocad.html" style="color: #0284c7; text-decoration: none; font-weight: 600;">Hướng dẫn thiết lập bảng nét in CTB chuẩn kỹ thuật</a></li>
+        </ul>
+      </div>
+    </article>
+    <div id="thc-pass-unlock-box"></div>
+  </main>
+  <script src="/js/blog-pass-timer.js"></script>
+  <footer class="blog-footer">
+    <div style="font-weight: 700; color: #fff; margin-bottom: 8px;">AutoCAD Tin Học Click (tinhocclick.com)</div>
+    <div style="margin-bottom: 8px;">
+      <a href="/">Trang chủ</a><a href="/blog.html">Kiến thức AutoCAD</a><a href="/about.html">Giới thiệu</a><a href="/contact.html">Liên hệ</a><a href="/privacy.html">Chính sách bảo mật</a><a href="/terms.html">Điều khoản sử dụng</a>
+    </div>
+    <div style="color: #64748b; font-size: 0.82rem;">Hỗ trợ kỹ thuật: khanhksxd30@gmail.com | Zalo: 0329.778.016</div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>5 cách tính diện tích, chu vi và bóc tách khối lượng nhanh trên bản vẽ AutoCAD | AutoCAD Tin Học Click</title>
+  <meta name="description" content="Tổng hợp 5 cách tính diện tích (AREA, BO, HATCH, LIST, FIELD) và bóc tách khối lượng gạch xây, sơn bả, lát nền chuẩn xác trên AutoCAD 2007–2027.">
+  <meta name="google-adsense-account" content="ca-pub-4552616057910500">
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4552616057910500" crossorigin="anonymous"></script>
+  <style>
+    body { margin: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background: #f8fafc; color: #1e293b; line-height: 1.75; }
+    .blog-nav { background: #ffffff; border-bottom: 1px solid #e2e8f0; padding: 12px 20px; position: sticky; top: 0; z-index: 50; }
+    .blog-nav-inner { max-width: 1100px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+    .blog-brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: #0f172a; font-weight: 800; font-size: 1.05rem; }
+    .blog-brand-badge { width: 32px; height: 32px; border-radius: 8px; background: #0284c7; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 900; }
+    .blog-menu { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; }
+    .blog-menu a { text-decoration: none; color: #334155; font-weight: 600; font-size: 0.92rem; padding: 6px 10px; border-radius: 6px; }
+    .blog-menu a:hover, .blog-menu a.active { background: #e0f2fe; color: #0369a1; }
+    .container { max-width: 920px; margin: 28px auto; padding: 0 18px; }
+    .article-box { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 30px 28px; box-shadow: 0 4px 16px rgba(15,23,42,0.04); }
+    .breadcrumb { font-size: 0.85rem; color: #64748b; margin-bottom: 14px; }
+    .breadcrumb a { color: #0284c7; text-decoration: none; }
+    .post-tag { display: inline-block; background: #e0f2fe; color: #0369a1; font-size: 0.76rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; margin-bottom: 10px; }
+    .article-box h1 { font-size: 1.75rem; color: #0f172a; line-height: 1.3; margin: 0 0 10px 0; }
+    .article-meta { font-size: 0.85rem; color: #64748b; margin-bottom: 22px; padding-bottom: 14px; border-bottom: 1px solid #e2e8f0; }
+    .article-box h2 { font-size: 1.28rem; color: #0369a1; margin: 26px 0 10px 0; }
+    .article-box h3 { font-size: 1.06rem; color: #0f172a; margin: 18px 0 8px 0; }
+    .article-box ul, .article-box ol { padding-left: 22px; }
+    .article-box li { margin-bottom: 7px; }
+    .tip-box { background: #f0f9ff; border-left: 4px solid #0284c7; padding: 14px 16px; border-radius: 0 8px 8px 0; margin: 18px 0; font-size: 0.94rem; }
+    .warn-box { background: #fffbeb; border-left: 4px solid #d97706; padding: 14px 16px; border-radius: 0 8px 8px 0; margin: 18px 0; font-size: 0.94rem; }
+    code { background: #f1f5f9; color: #0f172a; padding: 2px 6px; border-radius: 4px; font-family: Consolas, monospace; font-size: 0.9em; }
+    .article-figure { margin: 18px 0 22px 0; text-align: center; }
+    .article-figure img { width: 100%; max-height: 400px; object-fit: cover; border-radius: 12px; border: 1px solid #cbd5e1; }
+    .article-figure figcaption { font-size: 0.84rem; color: #64748b; margin-top: 8px; font-style: italic; }
+    .related-box { margin-top: 30px; padding-top: 20px; border-top: 1px solid #e2e8f0; }
+    .blog-footer { background: #0f172a; color: #cbd5e1; padding: 26px 20px; margin-top: 48px; text-align: center; font-size: 0.88rem; }
+    .blog-footer a { color: #38bdf8; text-decoration: none; margin: 0 10px; }
+  </style>
+</head>
+<body>
+  <header class="blog-nav">
+    <div class="blog-nav-inner">
+      <a href="/" class="blog-brand"><div class="blog-brand-badge">A</div><span>AutoCAD Tin Học Click</span></a>
+      <nav class="blog-menu">
+        <a href="/">🏠 Trang chủ</a><a href="/course.html">🎓 Khóa học</a><a href="/learn.html">📘 Học AutoCAD</a><a href="/blog.html" class="active">📚 Kiến thức AutoCAD</a><a href="/about.html">ℹ️ Giới thiệu</a><a href="/contact.html">📩 Liên hệ</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <article class="article-box" id="post-article">
+      <div class="breadcrumb"><a href="/">Trang chủ</a> &rsaquo; <a href="/blog.html">Kiến thức AutoCAD</a> &rsaquo; <span>Đo đạc &amp; Dự toán</span></div>
+      <span class="post-tag">Đo đạc &amp; Dự toán</span>
+      <h1>5 cách tính diện tích, chu vi và bóc tách khối lượng nhanh trên bản vẽ AutoCAD</h1>
+      <div class="article-meta">Cập nhật: 19/12/2026 &bull; 6 phút đọc &bull; Tác giả: Kỹ thuật AutoCAD Tin Học Click</div>
+
+      <figure class="article-figure">
+        <img src="/images/blog/boc-tach-khoi-luong-autocad.jpg" alt="Tính diện tích và bóc tách khối lượng trên AutoCAD">
+        <figcaption>Làm chủ các lệnh đo diện tích giúp kỹ sư QS/dự toán bóc khối lượng chính xác gấp nhiều lần.</figcaption>
+      </figure>
+
+      <p>Đo diện tích phòng để tính gạch lát nền, đo chu vi tường để tính len chân tường, hay cộng dồn diện tích hàng chục ô sàn khác nhau là công việc hàng ngày của kỹ sư dự toán (QS) và kiến trúc sư. Nếu chỉ dùng lệnh <code>AA</code> (<code>AREA</code>) bấm từng góc phòng thì rất dễ sai sót với các phòng có hình dạng cong hoặc cột lồi.</p>
+      <p>Dưới đây là 5 cách tính diện tích từ cơ bản đến nâng cao giúp bạn xử lý mọi tình huống trên AutoCAD:</p>
+
+      <h2>1. Dùng lệnh AREA (AA) kết hợp Add/Subtract (Cộng trừ lỗ rỗng)</h2>
+      <p>Khi cần tính diện tích một sàn có lỗ thông tầng hoặc giếng trời ở giữa:</p>
+      <ol>
+        <li>Gõ <code>AA</code> &rarr; Enter &rarr; gõ <code>A</code> (Add area) &rarr; gõ <code>O</code> (Object) &rarr; click vào đường bao kín ngoài cùng.</li>
+        <li>Nhấn Enter &rarr; gõ <code>S</code> (Subtract area) &rarr; gõ <code>O</code> &rarr; click lần lượt vào các lỗ thông tầng cần trừ đi. AutoCAD sẽ tự trừ và báo diện tích thực còn lại.</li>
+      </ol>
+
+      <h2>2. Dùng Boundary (BO) + Properties (Ctrl + 1) cho hình phức tạp</h2>
+      <p>Khi các đường tường rời rạc (gồm nhiều đoạn Line, Arc ghép lại) không phải Polyline kín:</p>
+      <ul>
+        <li>Gõ lệnh <code>BO</code> (<code>BOUNDARY</code>) &rarr; bấm <em>Pick Points</em> &rarr; click vào lòng phòng &rarr; Enter. AutoCAD sẽ tạo ra một đường Polyline kín ôm sát lòng phòng.</li>
+        <li>Chọn đường Polyline vừa tạo và nhìn vào bảng Properties (<code>Ctrl + 1</code>) mục <strong>Geometry &rarr; Area</strong> và <strong>Length</strong> (chính là chu vi).</li>
+      </ul>
+
+      <h2>3. Dùng Hatch để cộng dồn hàng loạt diện tích cùng lúc</h2>
+      <p>Đây là mẹo cực hay khi bạn cần tính tổng diện tích gạch lát cho 20 phòng vệ sinh khác nhau trong một tòa nhà:</p>
+      <ol>
+        <li>Gõ <code>H</code> (<code>HATCH</code>) &rarr; chọn mẫu bất kỳ (VD: <code>ANSI31</code>) &rarr; click lần lượt vào bên trong cả 20 phòng vệ sinh (chỉ tạo 1 đối tượng Hatch chung) &rarr; Enter.</li>
+        <li>Chọn đối tượng Hatch đó, mở bảng Properties (<code>Ctrl + 1</code>) &rarr; mục <strong>Area</strong> sẽ hiển thị <strong>tổng diện tích cộng dồn của tất cả 20 phòng</strong> ngay lập tức!</li>
+      </ol>
+
+      <div class="warn-box">
+        <strong>Lưu ý quy đổi đơn vị khi đọc Area trong AutoCAD:</strong> Nếu bản vẽ của bạn đang vẽ theo đơn vị <strong>mm</strong> (1m = 1000 unit), thì số Area hiện ra đang ở đơn vị <strong>mm²</strong>. Để đổi sang <strong>m²</strong>, bạn phải chia cho <code>1.000.000</code> (dịch dấu phẩy sang trái 6 chữ số). Ví dụ: <code>25400000</code> mm² = <code>25.4 m²</code>.
+      </div>
+
+      <h2>4. Gắn FIELD động để số diện tích tự nhảy khi sửa tường</h2>
+      <p>Nếu bạn muốn ghi chữ <code>S = 25.4 m²</code> lên mặt bằng mà khi kéo rộng phòng ra, con số diện tích tự động cập nhật theo:</p>
+      <ol>
+        <li>Gõ lệnh <code>MT</code> (<code>MTEXT</code>) &rarr; click chuột phải vào khung soạn thảo &rarr; chọn <strong>Insert Field...</strong></li>
+        <li>Ở mục <em>Field category</em> chọn <strong>Objects</strong> &rarr; <em>Field names</em> chọn <strong>Object</strong> &rarr; bấm nút chọn đối tượng &rarr; click vào đường Polyline bao phòng.</li>
+        <li>Chọn thuộc tính <strong>Area</strong>, bấm <em>Additional Format...</em> &rarr; ở ô <em>Conversion factor</em> nhập <code>0.000001</code> (nếu vẽ mm để tự chia 1.000.000 ra m²), ô <em>Suffix</em> nhập <code> m²</code>.</li>
+        <li>Mỗi khi bạn kéo dãn đường Polyline, chỉ cần gõ lệnh <code>RE</code> (<code>REGEN</code>) là con số diện tích tự cập nhật chính xác 100%.</li>
+      </ol>
+
+      <h2>5. Dùng LispCAD tính diện tích &amp; bóc tách khối lượng xuất Excel</h2>
+      <p>Với các dự án lớn cần vừa tính diện tích nhiều phòng/nhiều bức tường, vừa quy đổi ra số viên gạch, lượng vữa, lượng bê tông và xuất thẳng bảng tổng hợp sang Excel, bạn có thể tham khảo bộ <a href="/" style="color:#0284c7;font-weight:700;">Lisp Tính Gạch &amp; Bê Tông (TBT / TG / TEL)</a> tại Tin Học Click — hỗ trợ chọn vùng tự động, tự quy đổi mm²/m² và xuất bảng Excel chỉ trong vài giây.</p>
+
+      <div class="related-box">
+        <h3>📖 Bài viết liên quan bạn nên xem</h3>
+        <ul>
+          <li><a href="/blog/meo-kiem-tra-bang-thong-ke-thep-autocad.html" style="color: #0284c7; text-decoration: none; font-weight: 600;">Mẹo kiểm tra bảng thống kê cốt thép trên AutoCAD tránh sai sót khi làm dự toán</a></li>
+          <li><a href="/blog/kinh-nghiem-boc-tach-thep-san.html" style="color: #0284c7; text-decoration: none; font-weight: 600;">Kinh nghiệm tính khối lượng cốt thép Sàn chuẩn xác</a></li>
+          <li><a href="/blog/lenh-tat-autocad-xay-dung.html" style="color: #0284c7; text-decoration: none; font-weight: 600;">Tổng hợp 35+ lệnh tắt AutoCAD hay dùng nhất cho kỹ sư Xây dựng</a></li>
+        </ul>
+      </div>
+    </article>
+    <div id="thc-pass-unlock-box"></div>
+  </main>
+  <script src="/js/blog-pass-timer.js"></script>
+  <footer class="blog-footer">
+    <div style="font-weight: 700; color: #fff; margin-bottom: 8px;">AutoCAD Tin Học Click (tinhocclick.com)</div>
+    <div style="margin-bottom: 8px;">
+      <a href="/">Trang chủ</a><a href="/blog.html">Kiến thức AutoCAD</a><a href="/about.html">Giới thiệu</a><a href="/contact.html">Liên hệ</a><a href="/privacy.html">Chính sách bảo mật</a><a href="/terms.html">Điều khoản sử dụng</a>
+    </div>
+    <div style="color: #64748b; font-size: 0.82rem;">Hỗ trợ kỹ thuật: khanhksxd30@gmail.com | Zalo: 0329.778.016</div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hướng dẫn tạo Block động (Dynamic Block) trong AutoCAD từ A–Z | AutoCAD Tin Học Click</title>
+  <meta name="description" content="Hướng dẫn chi tiết cách tạo Block động (Dynamic Block) trong AutoCAD với Stretch, Flip, Rotate, Array và Visibility giúp giảm hàng chục block trùng lặp trong bản vẽ.">
+  <meta name="google-adsense-account" content="ca-pub-4552616057910500">
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4552616057910500" crossorigin="anonymous"></script>
+  <style>
+    body { margin: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background: #f8fafc; color: #1e293b; line-height: 1.75; }
+    .blog-nav { background: #ffffff; border-bottom: 1px solid #e2e8f0; padding: 12px 20px; position: sticky; top: 0; z-index: 50; }
+    .blog-nav-inner { max-width: 1100px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+    .blog-brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: #0f172a; font-weight: 800; font-size: 1.05rem; }
+    .blog-brand-badge { width: 32px; height: 32px; border-radius: 8px; background: #0284c7; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 900; }
+    .blog-menu { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; }
+    .blog-menu a { text-decoration: none; color: #334155; font-weight: 600; font-size: 0.92rem; padding: 6px 10px; border-radius: 6px; }
+    .blog-menu a:hover, .blog-menu a.active { background: #e0f2fe; color: #0369a1; }
+    .container { max-width: 920px; margin: 28px auto; padding: 0 18px; }
+    .article-box { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 30px 28px; box-shadow: 0 4px 16px rgba(15,23,42,0.04); }
+    .breadcrumb { font-size: 0.85rem; color: #64748b; margin-bottom: 14px; }
+    .breadcrumb a { color: #0284c7; text-decoration: none; }
+    .post-tag { display: inline-block; background: #e0f2fe; color: #0369a1; font-size: 0.76rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; margin-bottom: 10px; }
+    .article-box h1 { font-size: 1.75rem; color: #0f172a; line-height: 1.3; margin: 0 0 10px 0; }
+    .article-meta { font-size: 0.85rem; color: #64748b; margin-bottom: 22px; padding-bottom: 14px; border-bottom: 1px solid #e2e8f0; }
+    .article-box h2 { font-size: 1.28rem; color: #0369a1; margin: 26px 0 10px 0; }
+    .article-box h3 { font-size: 1.06rem; color: #0f172a; margin: 18px 0 8px 0; }
+    .article-box ul, .article-box ol { padding-left: 22px; }
+    .article-box li { margin-bottom: 7px; }
+    .tip-box { background: #f0f9ff; border-left: 4px solid #0284c7; padding: 14px 16px; border-radius: 0 8px 8px 0; margin: 18px 0; font-size: 0.94rem; }
+    .warn-box { background: #fffbeb; border-left: 4px solid #d97706; padding: 14px 16px; border-radius: 0 8px 8px 0; margin: 18px 0; font-size: 0.94rem; }
+    table.cmd-table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 0.92rem; }
+    table.cmd-table th, table.cmd-table td { border: 1px solid #cbd5e1; padding: 9px 12px; text-align: left; }
+    table.cmd-table th { background: #f1f5f9; color: #0f172a; }
+    code { background: #f1f5f9; color: #0f172a; padding: 2px 6px; border-radius: 4px; font-family: Consolas, monospace; font-size: 0.9em; }
+    .article-figure { margin: 18px 0 22px 0; text-align: center; }
+    .article-figure img { width: 100%; max-height: 400px; object-fit: cover; border-radius: 12px; border: 1px solid #cbd5e1; }
+    .article-figure figcaption { font-size: 0.84rem; color: #64748b; margin-top: 8px; font-style: italic; }
+    .related-box { margin-top: 30px; padding-top: 20px; border-top: 1px solid #e2e8f0; }
+    .blog-footer { background: #0f172a; color: #cbd5e1; padding: 26px 20px; margin-top: 48px; text-align: center; font-size: 0.88rem; }
+    .blog-footer a { color: #38bdf8; text-decoration: none; margin: 0 10px; }
+  </style>
+</head>
+<body>
+  <header class="blog-nav">
+    <div class="blog-nav-inner">
+      <a href="/" class="blog-brand"><div class="blog-brand-badge">A</div><span>AutoCAD Tin Học Click</span></a>
+      <nav class="blog-menu">
+        <a href="/">🏠 Trang chủ</a>
+        <a href="/course.html">🎓 Khóa học</a>
+        <a href="/learn.html">📘 Học AutoCAD</a>
+        <a href="/blog.html" class="active">📚 Kiến thức AutoCAD</a>
+        <a href="/about.html">ℹ️ Giới thiệu</a>
+        <a href="/contact.html">📩 Liên hệ</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <article class="article-box" id="post-article">
+      <div class="breadcrumb"><a href="/">Trang chủ</a> &rsaquo; <a href="/blog.html">Kiến thức AutoCAD</a> &rsaquo; <span>Block &amp; Thư viện CAD</span></div>
+      <span class="post-tag">Block &amp; Thư viện CAD</span>
+      <h1>Hướng dẫn tạo Block động (Dynamic Block) trong AutoCAD từ cơ bản đến nâng cao</h1>
+      <div class="article-meta">Cập nhật: 19/12/2026 &bull; 7 phút đọc &bull; Tác giả: Kỹ thuật AutoCAD Tin Học Click</div>
+
+      <figure class="article-figure">
+        <img src="/images/blog/thu-vien-cad-noi-that.jpg" alt="Block động nội thất và cửa trong AutoCAD">
+        <figcaption>Một Dynamic Block có thể thay thế hàng chục Block tĩnh có kích thước hoặc hướng mở khác nhau.</figcaption>
+      </figure>
+
+      <p>Trong một bản vẽ kiến trúc hoặc kết cấu thông thường, chỉ riêng cửa đi hay cửa sổ đã có hàng chục kích thước khác nhau như 700mm, 800mm, 900mm, 1000mm, mở trái, mở phải. Nếu tạo Block tĩnh cho từng loại, thư viện của bạn sẽ phình to, khó quản lý và rất mất thời gian tìm kiếm.</p>
+      <p><strong>Dynamic Block (Block động)</strong> trong AutoCAD giải quyết triệt để vấn đề này: chỉ với <strong>1 Block duy nhất</strong>, bạn có thể kéo giãn kích thước theo bước nhảy chuẩn, lật đối xứng, xoay góc, hoặc chuyển đổi nhiều hình dạng khác nhau ngay trên mặt bằng mà không cần phá vỡ Block (<code>EXPLODE</code>).</p>
+
+      <h2>1. Nguyên lý cốt lõi của Dynamic Block: Parameter + Action</h2>
+      <p>Mọi thao tác biến hình trong môi trường <strong>Block Editor (<code>BE</code>)</strong> đều tuân theo cặp đôi bắt buộc: <strong>Parameter (Tham số)</strong> kết hợp với <strong>Action (Hành động)</strong>.</p>
+      <table class="cmd-table">
+        <thead>
+          <tr><th>Parameter (Tham số)</th><th>Action đi kèm phổ biến</th><th>Ứng dụng thực tế trong bản vẽ</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>Linear</code></td><td><code>Stretch</code>, <code>Scale</code>, <code>Array</code></td><td>Kéo giãn chiều rộng cửa đi, chiều dài dầm, rải đều bậc cầu thang hoặc thanh thép.</td></tr>
+          <tr><td><code>Flip</code></td><td><code>Flip</code></td><td>Lật nhanh cánh cửa mở trái/mở phải, đổi hướng bồn cầu, hướng mũi tên chỉ dẫn.</td></tr>
+          <tr><td><code>Rotation</code></td><td><code>Rotate</code></td><td>Xoay ký hiệu cao độ, xoay đèn/thiết bị bám theo tường nghiêng.</td></tr>
+          <tr><td><code>Alignment</code></td><td><em>(Không cần Action)</em></td><td>Tự động bắt dính và xoay Block song song với cạnh tường hoặc đường trục bất kỳ.</td></tr>
+          <tr><td><code>Visibility</code></td><td><em>(Quản lý Visibility States)</em></td><td>Gộp nhiều mẫu bàn ghế, thiết bị WC hoặc ký hiệu cắt vào chung 1 Block.</td></tr>
+        </tbody>
+      </table>
+
+      <h2>2. Thực hành tạo Dynamic Block Cửa Đi 1 Cánh (Kéo giãn + Lật)</h2>
+      <ol>
+        <li><strong>Bước 1 – Tạo Block tĩnh ban đầu:</strong> Vẽ hoàn chỉnh bộ cửa đi 1 cánh rộng <code>900mm</code> (gồm 2 khuôn cửa, cánh cửa và cung tròn nét đứt). Nhấn <code>B</code> (<code>BLOCK</code>), đặt tên <code>CUA_DI_1_CANH</code> và chọn điểm gốc (Base point) tại mép ngoài khuôn cửa bên trái.</li>
+        <li><strong>Bước 2 – Mở Block Editor:</strong> Click đúp vào Block vừa tạo (hoặc gõ <code>BE</code>) để vào trình chỉnh sửa Block.</li>
+        <li><strong>Bước 3 – Gắn tham số Linear (Chiều rộng cửa):</strong> Trên tab <em>Block Authoring Palettes</em> &rarr; thẻ <em>Parameters</em> &rarr; chọn <strong>Linear</strong>. Click từ mép ngoài khuôn trái sang mép ngoài khuôn phải để tạo tham số <code>Distance1</code>.</li>
+        <li><strong>Bước 4 – Thiết lập bước nhảy kích thước (Increment):</strong> Chọn <code>Distance1</code> &rarr; mở bảng Properties (<code>Ctrl + 1</code>):
+          <ul>
+            <li>Ở mục <em>Number of Grips</em>: đổi từ <code>2</code> thành <code>1</code> (chỉ giữ mũi tên kéo bên phải).</li>
+            <li>Ở mục <em>Value Set &rarr; Dist type</em>: chọn <strong>Increment</strong> (hoặc <strong>List</strong> nếu muốn cố định các số 700, 800, 900, 1000). Đặt Increment = <code>50</code>, Min = <code>600</code>, Max = <code>1200</code>.</li>
+          </ul>
+        </li>
+        <li><strong>Bước 5 – Gắn Action Stretch &amp; Scale:</strong>
+          <ul>
+            <li>Chọn <strong>Stretch</strong> (thẻ <em>Actions</em>) &rarr; chọn <code>Distance1</code> &rarr; chọn điểm mũi tên bên phải &rarr; quét khung Stretch bao lấy khuôn cửa bên phải &rarr; chọn các đối tượng cần dãn (chỉ khuôn phải, <strong>không</strong> chọn cánh cửa và cung tròn) &rarr; Enter.</li>
+            <li>Chọn <strong>Scale</strong> &rarr; chọn <code>Distance1</code> &rarr; chọn cánh cửa và cung tròn &rarr; Enter. Nhờ vậy khi bạn kéo cửa từ 900 lên 1000, khuôn phải dịch ra và cánh cửa + cung tròn cũng tự phóng to theo đúng tỷ lệ!</li>
+          </ul>
+        </li>
+        <li><strong>Bước 6 – Gắn Flip (Lật trong/ngoài và trái/phải):</strong> Chọn Parameter <strong>Flip</strong>, kẻ trục đối xứng nằm ngang qua tim tường (để lật mở ra/vào), sau đó gắn Action <strong>Flip</strong> cho toàn bộ đối tượng cửa.</li>
+        <li><strong>Bước 7 – Lưu và kiểm tra:</strong> Bấm <strong>Test Block</strong> trên thanh công cụ để thử kéo và lật trước khi bấm <strong>Close Block Editor &rarr; Save Changes</strong>.</li>
+      </ol>
+
+      <h2>3. Sử dụng Visibility States để gộp nhiều mẫu vào 1 Block</h2>
+      <p>Nếu bạn có 5 kiểu bàn ăn hoặc 4 ký hiệu công tắc điện khác nhau, hãy vẽ tất cả xếp chồng tại cùng một gốc tọa độ trong Block Editor, sau đó gắn Parameter <strong>Visibility</strong>. Ở góc trên bên phải thanh Ribbon sẽ sáng nút <strong>Visibility States</strong>:</p>
+      <ul>
+        <li>Tạo từng trạng thái tương ứng (VD: <code>Ban_4_cho</code>, <code>Ban_6_cho</code>, <code>Ban_8_cho</code>).</li>
+        <li>Dùng công cụ <strong>Make Invisible</strong> để ẩn các đối tượng không thuộc trạng thái đang chọn.</li>
+        <li>Khi ra bản vẽ, chỉ cần click vào Block &rarr; bấm mũi tên xổ xuống để đổi mẫu ngay tức thì.</li>
+      </ul>
+
+      <div class="warn-box">
+        <strong>Lưu ý quan trọng khi thống kê Dynamic Block:</strong> Khi bạn kéo giãn hoặc đổi trạng thái một Dynamic Block, AutoCAD sẽ tự sinh tên ẩn dạng <code>*U15</code>, <code>*U24</code>. Lệnh <code>BCOUNT</code> thông thường rất dễ đếm tách rời từng tên ẩn này. Để đếm gộp chính xác theo tên gốc (<code>EffectiveName</code>), bạn nên dùng các công cụ hỗ trợ như <a href="/blog/thong-ke-block-autocad-nhanh-chinh-xac.html" style="color:#0284c7;font-weight:700;">Lisp ThongKeBlock.lsp (lệnh DDT / TKB)</a>.
+      </div>
+
+      <div class="related-box">
+        <h3>📖 Bài viết liên quan bạn nên xem</h3>
+        <ul>
+          <li><a href="/blog/thong-ke-block-autocad-nhanh-chinh-xac.html" style="color: #0284c7; text-decoration: none; font-weight: 600;">Hướng dẫn thống kê số lượng Block trong AutoCAD có ký hiệu &amp; xuất Excel</a></li>
+          <li><a href="/blog/lam-nhe-file-autocad-het-lag.html" style="color: #0284c7; text-decoration: none; font-weight: 600;">Cách làm nhẹ file AutoCAD bị giật lag chỉ trong 2 phút</a></li>
+          <li><a href="/blog/thiet-lap-layer-dim-text-tcvn.html" style="color: #0284c7; text-decoration: none; font-weight: 600;">Hướng dẫn thiết lập Layer, Dim, Text theo tỷ lệ bản vẽ chuẩn TCVN</a></li>
+        </ul>
+      </div>
+    </article>
+    <div id="thc-pass-unlock-box"></div>
+  </main>
+  <script src="/js/blog-pass-timer.js"></script>
+  <footer class="blog-footer">
+    <div style="font-weight: 700; color: #fff; margin-bottom: 8px;">AutoCAD Tin Học Click (tinhocclick.com)</div>
+    <div style="margin-bottom: 8px;">
+      <a href="/">Trang chủ</a><a href="/blog.html">Kiến thức AutoCAD</a><a href="/about.html">Giới thiệu</a><a href="/contact.html">Liên hệ</a><a href="/privacy.html">Chính sách bảo mật</a><a href="/terms.html">Điều khoản sử dụng</a>
+    </div>
+    <div style="color: #64748b; font-size: 0.82rem;">Hỗ trợ kỹ thuật: khanhksxd30@gmail.com | Zalo: 0329.778.016</div>
+  </footer>
+</body>
+</html>
