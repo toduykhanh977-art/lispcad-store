@@ -379,6 +379,93 @@
     } catch (_) {}
   }
 
+  function setupBlogPwaInstall() {
+    if (!document.querySelector('link[rel="manifest"]')) {
+      const m = document.createElement('link');
+      m.rel = 'manifest';
+      m.href = '/manifest.json';
+      document.head.appendChild(m);
+    }
+    if (!document.querySelector('link[rel="icon"]')) {
+      const ic = document.createElement('link');
+      ic.rel = 'icon';
+      ic.type = 'image/png';
+      ic.href = '/images/app-icon-192.png';
+      document.head.appendChild(ic);
+    }
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/sw.js').catch(() => {});
+    }
+
+    const isStandalone = window.matchMedia && window.matchMedia('(display-mode: standalone)').matches;
+    if (isStandalone) return;
+
+    let deferredPrompt = null;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+    });
+
+    window.installTinHocClickBlogApp = async function () {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        const choice = await deferredPrompt.userChoice;
+        if (choice && choice.outcome === 'accepted') deferredPrompt = null;
+        return;
+      }
+      const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+      let modal = document.getElementById('pwa-guide-modal');
+      if (!modal) {
+        modal = document.createElement('div');
+        modal.id = 'pwa-guide-modal';
+        modal.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,0.72);z-index:100001;display:flex;align-items:center;justify-content:center;padding:16px;';
+        modal.onclick = (ev) => { if (ev.target === modal) modal.style.display = 'none'; };
+        modal.innerHTML = `
+          <div style="background:#ffffff;color:#0f172a;max-width:420px;width:100%;border-radius:16px;padding:24px;box-shadow:0 20px 50px rgba(0,0,0,0.35);text-align:center;position:relative;">
+            <span onclick="document.getElementById('pwa-guide-modal').style.display='none'" style="position:absolute;top:12px;right:16px;font-size:1.5rem;cursor:pointer;color:#64748b;">&times;</span>
+            <img src="/images/app-icon-192.png" alt="TinHocClick App" style="width:72px;height:72px;border-radius:16px;border:1px solid #e2e8f0;margin-bottom:10px;box-shadow:0 4px 12px rgba(2,132,199,0.2);">
+            <h3 style="margin:0 0 8px 0;font-size:1.15rem;color:#0f172a;">📲 Cài Đặt App TinHocClick Về Máy</h3>
+            <div id="pwa-guide-body" style="text-align:left;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:14px;font-size:0.9rem;color:#334155;line-height:1.6;"></div>
+            <button type="button" onclick="document.getElementById('pwa-guide-modal').style.display='none'" style="margin-top:16px;width:100%;background:#0284c7;color:#fff;border:none;border-radius:8px;padding:10px;font-weight:700;cursor:pointer;">Đã hiểu</button>
+          </div>
+        `;
+        document.body.appendChild(modal);
+      }
+      const bodyEl = document.getElementById('pwa-guide-body');
+      bodyEl.innerHTML = isIos
+        ? '1. Bấm biểu tượng <strong>Chia sẻ (⎋)</strong> ở thanh dưới trình duyệt Safari.<br>2. Chọn <strong>"Thêm vào Màn hình chính" (Add to Home Screen)</strong> &rarr; bấm <strong>Thêm</strong>.'
+        : '1. Bấm biểu tượng <strong>Cài đặt (🖥️+)</strong> ở góc phải thanh địa chỉ Chrome/Edge (hoặc bấm menu <strong>⋮</strong>).<br>2. Chọn <strong>"Cài đặt AutoCAD Tin Học Click" (Install App)</strong> để đưa biểu tượng ra màn hình chính.';
+      modal.style.display = 'flex';
+    };
+
+    const nav = document.querySelector('.blog-nav');
+    if (nav && !document.getElementById('thc-blog-app-bar')) {
+      const bar = document.createElement('div');
+      bar.id = 'thc-blog-app-bar';
+      bar.style.cssText = 'max-width:1080px;margin:12px auto 0 auto;padding:0 18px;';
+      bar.innerHTML = `
+        <div style="background:#ffffff;border:1px solid #cbd5e1;border-radius:12px;padding:10px 14px;display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;box-shadow:0 2px 10px rgba(15,23,42,0.05);">
+          <button type="button" onclick="installTinHocClickBlogApp()" style="flex:1 1 240px;max-width:420px;display:inline-flex;align-items:center;justify-content:center;gap:10px;background:linear-gradient(135deg,#0284c7 0%,#0369a1 100%);color:#ffffff;border:none;border-radius:10px;padding:10px 18px;font-size:0.95rem;font-weight:800;cursor:pointer;box-shadow:0 3px 10px rgba(2,132,199,0.28);">
+            <img src="/images/app-icon-192.png" alt="App" style="width:24px;height:24px;border-radius:6px;background:#fff;object-fit:cover;">
+            <span>📲 Tải App TinHocClick Về Máy</span>
+          </button>
+          <a href="/?tab=lispcad" style="flex:1 1 220px;max-width:340px;display:inline-flex;align-items:center;justify-content:center;gap:8px;background:#0f766e;color:#ffffff;text-decoration:none;border-radius:10px;padding:10px 16px;font-size:0.92rem;font-weight:800;">
+            ⚡ Xem Toàn Bộ Kho LispCAD
+          </a>
+        </div>
+      `;
+      nav.insertAdjacentElement('afterend', bar);
+    }
+
+    window.addEventListener('appinstalled', () => {
+      deferredPrompt = null;
+      const bar = document.getElementById('thc-blog-app-bar');
+      if (bar) bar.style.display = 'none';
+    });
+  }
+
+  setupBlogPwaInstall();
+
   window.initThcUnlockWidget = renderUnlockWidget;
   if (!window.THC_MANUAL_UNLOCK_INIT) {
     renderUnlockWidget({});
