@@ -360,6 +360,31 @@
               </div>
             </div>
 
+            <div style="margin-top: 22px; background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 10px; padding: 16px;">
+              <h4 style="margin: 0 0 8px 0; color: #0369a1; font-size: 1rem;">🌍 Thanh Toán Quốc Tế (PayPal / Visa / Mastercard - USD $)</h4>
+              <p style="margin: 0 0 12px 0; font-size: 0.84rem; color: #334155;">
+                Khách nước ngoài có thể trả bằng <strong>PayPal, thẻ Visa hoặc Mastercard</strong> bằng USD và hệ thống tự động mở khóa file ngay sau khi thanh toán thành công.
+                <br><span style="color: #64748b;">Lấy Client ID &amp; Secret tại: <a href="https://developer.paypal.com/dashboard/applications/live" target="_blank" style="color: #0284c7;">developer.paypal.com</a> &rarr; Apps &amp; Credentials &rarr; Create App.</span>
+              </p>
+              <div class="grid-2">
+                <div class="form-group">
+                  <label for="paypalMode">Chế độ PayPal</label>
+                  <select id="paypalMode">
+                    <option value="live">🟢 Live (Nhận tiền thật)</option>
+                    <option value="sandbox">🧪 Sandbox (Thử nghiệm)</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="paypalClientId">PayPal Client ID</label>
+                  <input type="text" id="paypalClientId" placeholder="Dán PayPal Client ID vào đây...">
+                </div>
+              </div>
+              <div class="form-group" style="margin-bottom: 0;">
+                <label for="paypalClientSecret">PayPal Client Secret</label>
+                <input type="password" id="paypalClientSecret" placeholder="Dán PayPal Secret (để trống nếu giữ nguyên)">
+              </div>
+            </div>
+
             <button type="submit" class="btn-buy" style="max-width: 250px; margin-top: 20px;">Lưu Cài Đặt</button>
           </form>
 
@@ -1421,6 +1446,14 @@
       document.getElementById('transferSyntax').value = settings.transferSyntax || 'LISPCAD';
       if (document.getElementById('zaloLink')) document.getElementById('zaloLink').value = settings.zaloLink || '';
       if (document.getElementById('facebookLink')) document.getElementById('facebookLink').value = settings.facebookLink || '';
+      if (document.getElementById('paypalMode')) document.getElementById('paypalMode').value = settings.paypalMode || 'live';
+      if (document.getElementById('paypalClientId')) document.getElementById('paypalClientId').value = settings.paypalClientId || '';
+      if (document.getElementById('paypalClientSecret')) {
+        document.getElementById('paypalClientSecret').value = '';
+        document.getElementById('paypalClientSecret').placeholder = settings.paypalClientSecret
+          ? 'Đã lưu Client Secret (nhập mới nếu muốn đổi)'
+          : 'Dán PayPal Secret vào đây...';
+      }
 
       const modeRadio = document.querySelector(`input[name="payMode"][value="${settings.mode || 'auto_confirm'}"]`);
       if (modeRadio) modeRadio.checked = true;
@@ -1462,6 +1495,11 @@
       form.append('transferSyntax', document.getElementById('transferSyntax').value);
       form.append('zaloLink', document.getElementById('zaloLink') ? document.getElementById('zaloLink').value : '');
       form.append('facebookLink', document.getElementById('facebookLink') ? document.getElementById('facebookLink').value : '');
+      if (document.getElementById('paypalMode')) form.append('paypalMode', document.getElementById('paypalMode').value);
+      if (document.getElementById('paypalClientId')) form.append('paypalClientId', document.getElementById('paypalClientId').value);
+      if (document.getElementById('paypalClientSecret') && document.getElementById('paypalClientSecret').value.trim()) {
+        form.append('paypalClientSecret', document.getElementById('paypalClientSecret').value.trim());
+      }
 
       const qrFileInput = document.getElementById('qrImage');
       if (qrFileInput.files[0]) {

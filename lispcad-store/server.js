@@ -707,7 +707,9 @@ app.get("/api/public/store", (req, res) => {
       zaloLink: db.paymentSettings.zaloLink || "https://zalo.me/0329778016",
       facebookLink: db.paymentSettings.facebookLink || "https://www.facebook.com/",
       supportPhone: db.paymentSettings.supportPhone || "0329778016",
-      note: db.paymentSettings.note
+      note: db.paymentSettings.note,
+      paypalEnabled: Boolean((process.env.PAYPAL_CLIENT_ID || db.paymentSettings.paypalClientId) && (process.env.PAYPAL_CLIENT_SECRET || db.paymentSettings.paypalClientSecret)),
+      paypalMode: process.env.PAYPAL_MODE || db.paymentSettings.paypalMode || "live"
     },
     products: activeProducts,
     documents: db.documents || []
@@ -1065,6 +1067,181 @@ app.post("/api/webhook/bank", (req, res) => {
   } catch (err) {
     console.error("Lỗi webhook:", err);
     return res.status(500).json({ error: "Lỗi xử lý webhook" });
+  }
+});
+
+app.post("/api/public/paypal/create-order", async (req, res) => {
+  try {
+    const { orderCode, returnOrigin } = req.body || {};
+    if (!orderCode) return res.status(400).json({ error: "Thiếu mã đơn hàng" });
+
+    const db = readDb();
+    const order = (db.orders || []).find(o => o.orderCode === orderCode);
+    if (!order) return res.status(404).json({ error: "Không tìm thấy đơn hàng" });
+
+    const clientId = (process.env.PAYPAL_CLIENT_ID || (db.paymentSettings && db.paymentSettings.paypalClientId) || "").trim();
+    const clientSecret = (process.env.PAYPAL_CLIENT_SECRET || (db.paymentSettings && db.paymentSettings.paypalClientSecret) || "").trim();
+    const ppMode = (process.env.PAYPAL_MODE || (db.paymentSettings && db.paymentSettings.paypalMode) || "live").trim().toLowerCase();
+    if (!clientId || !clientSecret) {
+      return res.status(400).json({ error: "Chủ shop chưa cấu hình PayPal Client ID / Secret trong trang Admin." });
+    }
+
+    const baseUrl = ppMode === "sandbox" ? "https://api-m.sandbox.paypal.com" : "https://api-m.paypal.com";
+    const relatedOrders = order.bundleOrderCode
+      ? db.orders.filter(o => o.bundleOrderCode === order.bundleOrderCode)
+      : [order];
+
+    let totalUsd = 0;
+    relatedOrders.forEach(o => {
+      const prod = (db.products || []).find(p => p.id === o.productId);
+      const doc = (db.documents || []).find(d => d.id === o.productId);
+      const explicitUsd = (prod && Number(prod.priceUsd)) || (doc && Number(doc.priceUsd)) || 0;
+      const vndAmt = Math.max(0, Number(o.amount) || 0);
+      if (vndAmt === 0 && explicitUsd === 0) return;
+      if (explicitUsd > 0) {
+        const origVnd = (prod && Number(prod.price)) || (doc && Number(doc.price)) || vndAmt;
+        const ratio = origVnd > 0 ? Math.min(1, vndAmt / origVnd) : 1;
+        totalUsd += Math.max(0.5, Number((explicitUsd * ratio).toFixed(2)));
+      } else {
+        totalUsd += Math.max(1, Math.round(vndAmt / 25000));
+      }
+    });
+
+    if (totalUsd <= 0) {
+      return res.status(400).json({ error: "Đơn hàng 0đ không cần thanh toán PayPal." });
+    }
+
+    const authHeader = "Basic " + Buffer.from(`${clientId}:${clientSecret}`).toString("base64");
+    const tokenRes = await fetch(`${baseUrl}/v1/oauth2/token`, {
+      method: "POST",
+      headers: {
+        "Authorization": authHeader,
+        "Content-Type": "application/x-www-form-urlencoded"
+      },
+      body: "grant_type=client_credentials"
+    });
+    const tokenData = await tokenRes.json();
+    if (!tokenRes.ok || !tokenData.access_token) {
+      return res.status(502).json({ error: "Lỗi xác thực PayPal API: " + (tokenData.error_description || tokenData.error || "Invalid credentials") });
+    }
+
+    const origin = (returnOrigin && /^https?:\/\//i.test(returnOrigin)) ? returnOrigin.replace(/\/+$/, "") : "https://tinhocclick.com";
+    const ppRes = await fetch(`${baseUrl}/v2/checkout/orders`, {
+      method: "POST",
+      headers: {
+        "Authorization": `Bearer ${tokenData.access_token}`,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        intent: "CAPTURE",
+        purchase_units: [{
+          reference_id: order.orderCode,
+          description: String(order.productName || "TinHocClick LispCAD").slice(0, 120),
+          amount: {
+            currency_code: "USD",
+            value: totalUsd.toFixed(2)
+          }
+        }],
+        application_context: {
+          brand_name: "TinHocClick",
+          landing_page: "BILLING",
+          user_action: "PAY_NOW",
+          return_url: `${origin}/?paypal_return=1&orderCode=${encodeURIComponent(order.orderCode)}`,
+          cancel_url: `${origin}/?paypal_cancel=1&orderCode=${encodeURIComponent(order.orderCode)}`
+        }
+      })
+    });
+    const ppData = await ppRes.json();
+    if (!ppRes.ok || !ppData.id) {
+      return res.status(502).json({ error: "Không tạo được đơn PayPal: " + (ppData.message || JSON.stringify(ppData)) });
+    }
+
+    const approveLink = Array.isArray(ppData.links) ? ppData.links.find(l => l.rel === "approve") : null;
+    order.paypalOrderId = ppData.id;
+    order.amountUsd = Number(totalUsd.toFixed(2));
+    writeDb(db);
+
+    res.json({
+      ok: true,
+      paypalOrderId: ppData.id,
+      approveUrl: approveLink ? approveLink.href : "",
+      totalUsd: Number(totalUsd.toFixed(2))
+    });
+  } catch (err) {
+    res.status(500).json({ error: "Lỗi máy chủ PayPal: " + err.message });
+  }
+});
+
+app.post("/api/public/paypal/capture-order", async (req, res) => {
+  try {
+    const { orderCode, token } = req.body || {};
+    if (!orderCode) return res.status(400).json({ error: "Thiếu mã đơn hàng" });
+
+    const db = readDb();
+    const order = (db.orders || []).find(o => o.orderCode === orderCode);
+    if (!order) return res.status(404).json({ error: "Không tìm thấy đơn hàng" });
+    if (order.status === "PAID") {
+      return res.json({ ok: true, status: "PAID", orderCode: order.orderCode });
+    }
+
+    const ppOrderId = String(token || order.paypalOrderId || "").trim();
+    if (!ppOrderId) return res.status(400).json({ error: "Thiếu mã giao dịch PayPal" });
+
+    const clientId = (process.env.PAYPAL_CLIENT_ID || (db.paymentSettings && db.paymentSettings.paypalClientId) || "").trim();
+    const clientSecret = (process.env.PAYPAL_CLIENT_SECRET || (db.paymentSettings && db.paymentSettings.paypalClientSecret) || "").trim();
+    const ppMode = (process.env.PAYPAL_MODE || (db.paymentSettings && db.paymentSettings.paypalMode) || "live").trim().toLowerCase();
+    if (!clientId || !clientSecret) {
+      return res.status(400).json({ error: "Thiếu cấu hình PayPal trên máy chủ" });
+    }
+
+    const baseUrl = ppMode === "sandbox" ? "https://api-m.sandbox.paypal.com" : "https://api-m.paypal.com";
+    const authHeader = "Basic " + Buffer.from(`${clientId}:${clientSecret}`).toString("base64");
+    const tokenRes = await fetch(`${baseUrl}/v1/oauth2/token`, {
+      method: "POST",
+      headers: {
+        "Authorization": authHeader,
+        "Content-Type": "application/x-www-form-urlencoded"
+      },
+      body: "grant_type=client_credentials"
+    });
+    const tokenData = await tokenRes.json();
+    if (!tokenRes.ok || !tokenData.access_token) {
+      return res.status(502).json({ error: "Lỗi xác thực PayPal API" });
+    }
+
+    const capRes = await fetch(`${baseUrl}/v2/checkout/orders/${encodeURIComponent(ppOrderId)}/capture`, {
+      method: "POST",
+      headers: {
+        "Authorization": `Bearer ${tokenData.access_token}`,
+        "Content-Type": "application/json"
+      }
+    });
+    const capData = await capRes.json();
+    if (!capRes.ok && capData.name !== "UNPROCESSABLE_ENTITY") {
+      return res.status(502).json({ error: "Xác nhận thanh toán PayPal thất bại: " + (capData.message || "Error") });
+    }
+
+    let isCompleted = capData.status === "COMPLETED";
+    if (!isCompleted && capData.details && capData.details.some(d => d.issue === "ORDER_ALREADY_CAPTURED")) {
+      const checkRes = await fetch(`${baseUrl}/v2/checkout/orders/${encodeURIComponent(ppOrderId)}`, {
+        headers: { "Authorization": `Bearer ${tokenData.access_token}` }
+      });
+      const checkData = await checkRes.json();
+      isCompleted = checkData.status === "COMPLETED";
+    }
+
+    if (!isCompleted) {
+      return res.status(400).json({ error: "Giao dịch PayPal chưa hoàn tất (" + (capData.status || "PENDING") + ")" });
+    }
+
+    order.paymentGateway = "paypal";
+    order.paypalOrderId = ppOrderId;
+    approveOrderAndBundle(order, db);
+    writeDb(db);
+
+    res.json({ ok: true, status: "PAID", orderCode: order.orderCode });
+  } catch (err) {
+    res.status(500).json({ error: "Lỗi xác nhận PayPal: " + err.message });
   }
 });
 
@@ -1519,7 +1696,7 @@ app.post("/api/admin/email-test", requireAdmin, async (req, res) => {
 // Cập nhật cấu hình thanh toán & Upload ảnh QR
 app.post("/api/admin/payment", requireAdmin, upload.single("qrImage"), (req, res) => {
   const db = readDb();
-  const { mode, bankName, accountNumber, accountHolder, transferSyntax, zaloLink, facebookLink, supportPhone, note } = req.body;
+  const { mode, bankName, accountNumber, accountHolder, transferSyntax, zaloLink, facebookLink, supportPhone, note, paypalClientId, paypalClientSecret, paypalMode } = req.body;
 
   db.paymentSettings.mode = mode || db.paymentSettings.mode || "auto_confirm";
   db.paymentSettings.bankName = bankName || db.paymentSettings.bankName;
@@ -1530,6 +1707,9 @@ app.post("/api/admin/payment", requireAdmin, upload.single("qrImage"), (req, res
   db.paymentSettings.facebookLink = facebookLink || db.paymentSettings.facebookLink || "https://www.facebook.com/";
   db.paymentSettings.supportPhone = supportPhone || db.paymentSettings.supportPhone || "0329778016";
   db.paymentSettings.note = note || db.paymentSettings.note;
+  if (paypalClientId !== undefined) db.paymentSettings.paypalClientId = String(paypalClientId).trim();
+  if (paypalClientSecret && String(paypalClientSecret).trim()) db.paymentSettings.paypalClientSecret = String(paypalClientSecret).trim();
+  if (paypalMode) db.paymentSettings.paypalMode = paypalMode === "sandbox" ? "sandbox" : "live";
 
   // Nếu có upload ảnh QR mới
   if (req.file) {
