@@ -198,10 +198,7 @@
         <button type="button" onclick="openOrderLookupModal()" style="flex: 1 1 240px; display: flex; align-items: center; justify-content: center; gap: 8px; background: linear-gradient(135deg, #0d9488 0%, #0f766e 100%); color: #ffffff; border: none; border-radius: 12px; padding: 12px 18px; font-size: 0.98rem; font-weight: 800; cursor: pointer; box-shadow: 0 4px 12px rgba(13, 148, 136, 0.28); white-space: nowrap;">
           <span>📥 Lấy Lại Link Đã Mua (Nhập SĐT)</span>
         </button>
-        <div class="thc-lang-pill notranslate" style="padding: 4px 6px; align-self: center;" title="Select Language / Chọn ngôn ngữ">
-          <button type="button" class="thc-lang-btn active" data-lang="vi" onclick="thcSetLang('vi')" style="padding: 8px 12px; font-size: 0.85rem;">🇻🇳 Tiếng Việt</button>
-          <button type="button" class="thc-lang-btn" data-lang="en" onclick="thcSetLang('en')" style="padding: 8px 12px; font-size: 0.85rem;">🇺🇸 English</button>
-        </div>
+        <div id="thc-lang-hero-slot" class="notranslate" style="display: flex; align-items: stretch;"></div>
       </div>
     </div>
 
@@ -1060,8 +1057,8 @@
 
         const priceHtml = `
           <div style="display: flex; align-items: baseline; gap: 6px;">
-            <strong style="color: #00e676; font-size: 1.15rem; font-weight: 800;">${priceVal === 0 ? '0đ' : priceVal.toLocaleString() + 'đ'}</strong>
-            ${(doc.oldPrice && priceVal > 0) ? `<small style="color: #64748b; text-decoration: line-through; font-size: 0.78rem;">${Number(doc.oldPrice).toLocaleString()}đ</small>` : ''}
+            <strong style="color: #00e676; font-size: 1.15rem; font-weight: 800;">${fmtPrice(priceVal, doc.priceUsd)}</strong>
+            ${(doc.oldPrice && priceVal > 0) ? `<small style="color: #64748b; text-decoration: line-through; font-size: 0.78rem;">${fmtOldPrice(doc.oldPrice, doc.oldPriceUsd)}</small>` : ''}
           </div>
         `;
 
@@ -1163,9 +1160,9 @@
       if (isPaid) {
         paidBox.style.display = 'block';
         freeBox.style.display = 'none';
-        document.getElementById('doc-detail-price-text').innerText = priceNum.toLocaleString() + ' đ';
+        document.getElementById('doc-detail-price-text').innerText = fmtPrice(priceNum, doc.priceUsd);
         if (doc.oldPrice && Number(doc.oldPrice) > priceNum) {
-          document.getElementById('doc-detail-oldprice-text').innerText = Number(doc.oldPrice).toLocaleString() + ' đ';
+          document.getElementById('doc-detail-oldprice-text').innerText = fmtOldPrice(doc.oldPrice, doc.oldPriceUsd);
           document.getElementById('doc-detail-oldprice-text').style.display = 'inline';
         } else {
           document.getElementById('doc-detail-oldprice-text').style.display = 'none';
@@ -1498,7 +1495,8 @@
         cart.push({
           id: doc.id,
           name: doc.title,
-          price: Number(doc.price) || 0
+          price: Number(doc.price) || 0,
+          priceUsd: Number(doc.priceUsd) || 0
         });
         localStorage.setItem('cart_lispcad', JSON.stringify(cart));
         updateCartBadge();
@@ -1643,8 +1641,8 @@
             <div>
               <div class="lisp-item-title" style="margin-bottom: 8px; font-size: 0.92rem; line-height: 1.4; white-space: normal; overflow: visible;">${p.name}</div>
               <div style="display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; margin-bottom: 10px;">
-                <div class="lisp-item-price" style="margin: 0; font-size: 1.15rem;">${Number(p.price).toLocaleString()}đ</div>
-                ${p.oldPrice ? `<span style="font-size: 0.78rem; text-decoration: line-through; color: #94a3b8;">${Number(p.oldPrice).toLocaleString()}đ</span>` : ''}
+                <div class="lisp-item-price" style="margin: 0; font-size: 1.15rem;">${fmtPrice(p.price, p.priceUsd)}</div>
+                ${p.oldPrice ? `<span style="font-size: 0.78rem; text-decoration: line-through; color: #94a3b8;">${fmtOldPrice(p.oldPrice, p.oldPriceUsd)}</span>` : ''}
               </div>
             </div>
 
@@ -1679,7 +1677,8 @@
         cart.push({
           id: prod.id,
           name: prod.name,
-          price: prod.price
+          price: prod.price,
+          priceUsd: Number(prod.priceUsd) || 0
         });
         localStorage.setItem('cart_lispcad', JSON.stringify(cart));
         updateCartBadge();
@@ -1701,23 +1700,28 @@
 
       if (cart.length === 0) {
         list.innerHTML = '<p style="text-align: center; color: #64748b; margin-top: 40px;">Giỏ hàng của bạn đang trống.</p>';
-        totalText.innerText = '0 đ';
+        totalText.innerText = (window.thcIsUsdMode && window.thcIsUsdMode()) ? '$0' : '0 đ';
       } else {
         let total = 0;
+        let totalUsd = 0;
+        const isUsd = window.thcIsUsdMode && window.thcIsUsdMode();
         cart.forEach((item, idx) => {
           total += Number(item.price);
+          if (window.thcGetUsdNumber) totalUsd += window.thcGetUsdNumber(item.price, item.priceUsd);
           const row = document.createElement('div');
           row.className = 'cart-item-row';
           row.innerHTML = `
             <div>
               <div class="cart-item-title">${item.name}</div>
-              <div class="cart-item-price">${Number(item.price).toLocaleString()} đ</div>
+              <div class="cart-item-price">${fmtPrice(item.price, item.priceUsd)}</div>
             </div>
             <button class="cart-item-remove" onclick="removeFromCart(${idx})" title="Xóa khỏi giỏ">&times;</button>
           `;
           list.appendChild(row);
         });
-        totalText.innerText = total.toLocaleString() + ' đ';
+        totalText.innerText = isUsd
+          ? ('$' + (Number.isInteger(totalUsd) ? totalUsd : totalUsd.toFixed(2)))
+          : (total.toLocaleString() + ' đ');
       }
 
       document.getElementById('cart-drawer-overlay').style.display = 'flex';
@@ -1772,13 +1776,13 @@
       document.getElementById('modal-desc').innerText = selectedProduct.description || '';
       document.getElementById('modal-instructions').innerText = selectedProduct.instructions || 'Chưa có hướng dẫn sử dụng chi tiết.';
 
-      const priceText = Number(selectedProduct.price).toLocaleString() + 'đ';
+      const priceText = fmtPrice(selectedProduct.price, selectedProduct.priceUsd);
       document.getElementById('modal-price').innerText = priceText;
       const topPriceEl = document.getElementById('modal-price-top');
       if (topPriceEl) topPriceEl.innerText = priceText;
       const topOldPriceEl = document.getElementById('modal-oldprice-top');
       if (selectedProduct.oldPrice) {
-        const oldPriceText = Number(selectedProduct.oldPrice).toLocaleString() + 'đ';
+        const oldPriceText = fmtOldPrice(selectedProduct.oldPrice, selectedProduct.oldPriceUsd);
         document.getElementById('modal-oldprice').innerText = oldPriceText;
         document.getElementById('modal-oldprice').style.display = 'inline';
         if (topOldPriceEl) {
@@ -1886,7 +1890,7 @@
               </div>
               <div style="padding: 10px 10px 4px 10px;">
                 <div style="font-weight: 700; font-size: 0.84rem; color: #0f172a; line-height: 1.38; white-space: normal; overflow: visible;">${p.name}</div>
-                <div style="font-weight: 800; font-size: 1rem; color: #dc2626; margin-top: 4px;">${Number(p.price).toLocaleString()}đ</div>
+                <div style="font-weight: 800; font-size: 1rem; color: #dc2626; margin-top: 4px;">${fmtPrice(p.price, p.priceUsd)}</div>
               </div>
             </div>
             <div style="padding: 6px 10px 10px 10px; display: flex; flex-direction: column; gap: 6px;">
@@ -1980,7 +1984,7 @@
               </div>
               <div style="padding: 10px 10px 4px 10px;">
                 <div style="font-weight: 700; font-size: 0.84rem; color: #f8fafc; line-height: 1.38; white-space: normal; overflow: visible;">${p.name}</div>
-                <div style="font-weight: 800; font-size: 1rem; color: #4ade80; margin-top: 4px;">${Number(p.price).toLocaleString()}đ</div>
+                <div style="font-weight: 800; font-size: 1rem; color: #4ade80; margin-top: 4px;">${fmtPrice(p.price, p.priceUsd)}</div>
               </div>
             </div>
             <div style="padding: 6px 10px 10px 10px; display: flex; flex-direction: column; gap: 6px;">
@@ -2738,5 +2742,27 @@
     </div>
   </footer>
   <script src="/js/lang-switch.js"></script>
+  <script>
+    function fmtPrice(vnd, usd) {
+      return window.thcFormatPrice ? window.thcFormatPrice(vnd, usd) : (Number(vnd || 0).toLocaleString() + 'đ');
+    }
+    function fmtOldPrice(oldVnd, oldUsd) {
+      return window.thcFormatOldPrice ? window.thcFormatOldPrice(oldVnd, oldUsd) : (oldVnd ? (Number(oldVnd).toLocaleString() + 'đ') : '');
+    }
+    window.addEventListener('thc-lang-changed', () => {
+      if (typeof allProducts !== 'undefined' && allProducts.length > 0 && typeof renderLispCards === 'function') {
+        renderLispCards(allProducts);
+      }
+      if (typeof allDocuments !== 'undefined' && allDocuments.length > 0 && typeof renderDocuments === 'function') {
+        renderDocuments(allDocuments);
+      }
+      if (selectedProduct && document.getElementById('detail-modal').style.display === 'flex') {
+        openDetailModal(selectedProduct.id);
+      }
+      if (currentViewingDoc && document.getElementById('doc-detail-modal').style.display === 'flex') {
+        openDocDetailUser(currentViewingDoc.id);
+      }
+    });
+  </script>
 </body>
 </html>

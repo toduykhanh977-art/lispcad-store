@@ -1564,7 +1564,7 @@ app.post("/api/admin/product", requireAdmin, upload.fields([
   { name: "prodImages", maxCount: 20 }
 ]), (req, res) => {
   const db = readDb();
-  const { id, name, category, price, oldPrice, description, commands, instructions, videoUrl, downloadType, downloadUrl, isActive, imageUrl, existingImages } = req.body;
+  const { id, name, category, price, oldPrice, priceUsd, oldPriceUsd, description, commands, instructions, videoUrl, downloadType, downloadUrl, isActive, imageUrl, existingImages } = req.body;
 
   let product = db.products.find(p => p.id === id);
 
@@ -1580,6 +1580,8 @@ app.post("/api/admin/product", requireAdmin, upload.fields([
   product.category = category || "Vẽ nhanh";
   product.price = Number(price) || 0;
   product.oldPrice = Number(oldPrice) || 0;
+  product.priceUsd = Number(priceUsd) || 0;
+  product.oldPriceUsd = Number(oldPriceUsd) || 0;
   product.description = description || "";
   product.commands = commands || "";
   product.instructions = instructions || "";
@@ -1659,7 +1661,7 @@ app.delete("/api/admin/product/:id", requireAdmin, (req, res) => {
 app.post("/api/admin/document", requireAdmin, upload.any(), (req, res) => {
   const db = readDb();
   if (!db.documents) db.documents = [];
-  const { id, title, itemType, category, format, size, author, description, isFree, price, oldPrice, previewPages, previewAll, existingImages, filesJson } = req.body;
+  const { id, title, itemType, category, format, size, author, description, isFree, price, oldPrice, priceUsd, oldPriceUsd, previewPages, previewAll, existingImages, filesJson } = req.body;
 
   let doc = db.documents.find(d => d.id === id);
   if (!doc) {
@@ -1696,6 +1698,8 @@ app.post("/api/admin/document", requireAdmin, upload.any(), (req, res) => {
   doc.isFree = isFreeFlag;
   doc.price = isFreeFlag ? 0 : (Number(price) || 0);
   doc.oldPrice = (!isFreeFlag && oldPrice) ? Number(oldPrice) : null;
+  doc.priceUsd = isFreeFlag ? 0 : (Number(priceUsd) || 0);
+  doc.oldPriceUsd = (!isFreeFlag && oldPriceUsd) ? Number(oldPriceUsd) : null;
 
   // 1. Xử lý danh sách ảnh minh họa (2 - 3 ảnh)
   let parsedExistingImages = [];

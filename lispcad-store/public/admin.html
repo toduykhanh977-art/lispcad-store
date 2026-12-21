@@ -816,6 +816,17 @@
           </div>
         </div>
 
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="prod-price-usd">💵 Giá Bán Quốc Tế (USD $)</label>
+            <input type="number" id="prod-price-usd" step="0.01" min="0" placeholder="VD: 5 (để trống = tự quy đổi)">
+          </div>
+          <div class="form-group">
+            <label for="prod-oldprice-usd">Giá Gốc Quốc Tế (USD $)</label>
+            <input type="number" id="prod-oldprice-usd" step="0.01" min="0" placeholder="VD: 10">
+          </div>
+        </div>
+
         <div class="form-group">
           <label for="prod-commands">Các Lệnh CAD Nổi Bật (Ngăn cách dấu phẩy)</label>
           <input type="text" id="prod-commands" placeholder="VD: TL (Tính tổng dài), STT (Đánh số), DTL (Tính diện tích)">
@@ -1085,6 +1096,14 @@
             <div>
               <label for="doc-oldprice" style="font-size: 0.82rem; color: #94a3b8; display: block; margin-bottom: 4px;">Giá Gốc / Cũ Trước Giảm (VNĐ):</label>
               <input type="number" id="doc-oldprice" placeholder="VD: 99000" min="0" step="1000" style="width: 100%; padding: 9px; background: #091422; border: 1px solid var(--card-border); color: #94a3b8; border-radius: 6px;">
+            </div>
+            <div>
+              <label for="doc-price-usd" style="font-size: 0.82rem; color: #38bdf8; display: block; margin-bottom: 4px;">💵 Giá Quốc Tế (USD $):</label>
+              <input type="number" id="doc-price-usd" placeholder="VD: 5 (trống = tự quy đổi)" min="0" step="0.01" style="width: 100%; padding: 9px; background: #091422; border: 1px solid var(--card-border); color: #38bdf8; font-weight: 700; border-radius: 6px;">
+            </div>
+            <div>
+              <label for="doc-oldprice-usd" style="font-size: 0.82rem; color: #94a3b8; display: block; margin-bottom: 4px;">Giá Gốc Quốc Tế (USD $):</label>
+              <input type="number" id="doc-oldprice-usd" placeholder="VD: 10" min="0" step="0.01" style="width: 100%; padding: 9px; background: #091422; border: 1px solid var(--card-border); color: #94a3b8; border-radius: 6px;">
             </div>
           </div>
         </div>
@@ -1673,6 +1692,8 @@
       document.getElementById('prod-category').value = 'Vẽ nhanh';
       document.getElementById('prod-price').value = 50000;
       document.getElementById('prod-oldprice').value = 100000;
+      document.getElementById('prod-price-usd').value = '';
+      document.getElementById('prod-oldprice-usd').value = '';
       document.getElementById('prod-commands').value = 'STT';
       document.getElementById('prod-desc').value = '';
       document.getElementById('prod-instructions').value = '';
@@ -1702,6 +1723,8 @@
       document.getElementById('prod-category').value = p.category || 'Vẽ nhanh';
       document.getElementById('prod-price').value = p.price;
       document.getElementById('prod-oldprice').value = p.oldPrice || '';
+      document.getElementById('prod-price-usd').value = p.priceUsd || '';
+      document.getElementById('prod-oldprice-usd').value = p.oldPriceUsd || '';
       document.getElementById('prod-commands').value = p.commands || '';
       document.getElementById('prod-desc').value = p.description || '';
       document.getElementById('prod-instructions').value = p.instructions || '';
@@ -1757,6 +1780,8 @@
       form.append('category', document.getElementById('prod-category').value);
       form.append('price', document.getElementById('prod-price').value);
       form.append('oldPrice', document.getElementById('prod-oldprice').value);
+      form.append('priceUsd', document.getElementById('prod-price-usd').value);
+      form.append('oldPriceUsd', document.getElementById('prod-oldprice-usd').value);
       form.append('commands', document.getElementById('prod-commands').value);
       form.append('description', document.getElementById('prod-desc').value);
       form.append('instructions', document.getElementById('prod-instructions').value);
@@ -2116,6 +2141,8 @@
       document.querySelector('input[name="docPricingType"][value="free"]').checked = true;
       document.getElementById('doc-price').value = '';
       document.getElementById('doc-oldprice').value = '';
+      document.getElementById('doc-price-usd').value = '';
+      document.getElementById('doc-oldprice-usd').value = '';
       toggleDocPricingType();
 
       // Reset ảnh
@@ -2168,10 +2195,14 @@
         document.querySelector('input[name="docPricingType"][value="paid"]').checked = true;
         document.getElementById('doc-price').value = d.price || '';
         document.getElementById('doc-oldprice').value = d.oldPrice || '';
+        document.getElementById('doc-price-usd').value = d.priceUsd || '';
+        document.getElementById('doc-oldprice-usd').value = d.oldPriceUsd || '';
       } else {
         document.querySelector('input[name="docPricingType"][value="free"]').checked = true;
         document.getElementById('doc-price').value = '';
         document.getElementById('doc-oldprice').value = '';
+        document.getElementById('doc-price-usd').value = '';
+        document.getElementById('doc-oldprice-usd').value = '';
       }
       toggleDocPricingType();
 
@@ -2226,6 +2257,8 @@
       form.append('isFree', !isActuallyPaid);
       form.append('price', isActuallyPaid ? inputPrice : 0);
       form.append('oldPrice', isActuallyPaid ? (document.getElementById('doc-oldprice').value || '') : '');
+      form.append('priceUsd', isActuallyPaid ? (document.getElementById('doc-price-usd').value || '') : '0');
+      form.append('oldPriceUsd', isActuallyPaid ? (document.getElementById('doc-oldprice-usd').value || '') : '');
 
       // 1. Ảnh minh họa (giữ ảnh cũ + gửi ảnh mới)
       const existingImages = docCurrentImages.filter(i => i.type === 'existing').map(i => i.url);
@@ -2526,6 +2559,8 @@
       if (!modal) {
         const snippet = [
           ';; === KHOA BAN QUYEN 1 MAY - TINHOCCLICK.COM ===',
+          ';; === CHUAN TUONG THICH AUTOCAD 2007 - 2027 ===',
+          '(vl-load-com)',
           '(defun THC:GetMachineID (/ fso drv serial)',
           '  (setq fso (vlax-create-object "Scripting.FileSystemObject"))',
           '  (setq drv (vlax-invoke fso "GetDrive" "C:"))',
@@ -2534,28 +2569,108 @@
           '  (vlax-release-object fso)',
           '  (strcat "PC-" (itoa (abs serial)))',
           ')',
-          '(defun THC:CheckLicense (/ mid regPath savedCode code http url res sendErr)',
+          '(defun THC:CleanCode (s / )',
+          '  (setq s (vl-string-trim " \\t\\r\\n#" s))',
+          '  (while (vl-string-search "#" s) (setq s (vl-string-subst "" "#" s)))',
+          '  (while (vl-string-search " " s) (setq s (vl-string-subst "" " " s)))',
+          '  (while (vl-string-search "\\t" s) (setq s (vl-string-subst "" "\\t" s)))',
+          '  (strcase s)',
+          ')',
+          '(defun THC:HttpGetWinHttp (url / http openErr sendErr res)',
+          '  (setq http (vl-catch-all-apply \'vlax-create-object (list "WinHttp.WinHttpRequest.5.1")))',
+          '  (if (or (null http) (vl-catch-all-error-p http))',
+          '    (list nil "Thieu WinHttp.WinHttpRequest.5.1")',
+          '    (progn',
+          '      (vl-catch-all-apply \'vlax-put-property (list http \'Option 9 2688))',
+          '      (vl-catch-all-apply \'vlax-invoke-method (list http \'SetTimeouts 5000 5000 10000 15000))',
+          '      (setq openErr (vl-catch-all-apply \'vlax-invoke-method (list http \'Open "GET" url :vlax-false)))',
+          '      (setq sendErr (if (vl-catch-all-error-p openErr) openErr (vl-catch-all-apply \'vlax-invoke-method (list http \'Send))))',
+          '      (if (vl-catch-all-error-p sendErr)',
+          '        (progn (vlax-release-object http) (list nil (strcat "WinHttp: " (vl-catch-all-error-message sendErr))))',
+          '        (progn',
+          '          (vl-catch-all-apply \'vlax-invoke-method (list http \'WaitForResponse 15))',
+          '          (setq res (vl-catch-all-apply \'vlax-get-property (list http \'ResponseText)))',
+          '          (vlax-release-object http)',
+          '          (if (or (vl-catch-all-error-p res) (not (eq (type res) \'STR)))',
+          '            (list nil "WinHttp: Loi doc ResponseText")',
+          '            (list T res)',
+          '          )',
+          '        )',
+          '      )',
+          '    )',
+          '  )',
+          ')',
+          '(defun THC:HttpGetXmlHttp (url / http openErr sendErr res)',
+          '  (setq http (vl-catch-all-apply \'vlax-create-object (list "MSXML2.XMLHTTP")))',
+          '  (if (or (null http) (vl-catch-all-error-p http))',
+          '    (setq http (vl-catch-all-apply \'vlax-create-object (list "Microsoft.XMLHTTP")))',
+          '  )',
+          '  (if (or (null http) (vl-catch-all-error-p http))',
+          '    (list nil "Thieu MSXML2.XMLHTTP")',
+          '    (progn',
+          '      (setq openErr (vl-catch-all-apply \'vlax-invoke-method (list http \'Open "GET" url :vlax-false)))',
+          '      (if (not (vl-catch-all-error-p openErr))',
+          '        (vl-catch-all-apply \'vlax-invoke-method (list http \'setRequestHeader "Cache-Control" "no-cache"))',
+          '      )',
+          '      (setq sendErr (if (vl-catch-all-error-p openErr) openErr (vl-catch-all-apply \'vlax-invoke-method (list http \'Send))))',
+          '      (if (vl-catch-all-error-p sendErr)',
+          '        (progn (vlax-release-object http) (list nil (strcat "XMLHTTP: " (vl-catch-all-error-message sendErr))))',
+          '        (progn',
+          '          (setq res (vl-catch-all-apply \'vlax-get-property (list http \'responseText)))',
+          '          (vlax-release-object http)',
+          '          (if (or (vl-catch-all-error-p res) (not (eq (type res) \'STR)))',
+          '            (list nil "XMLHTTP: Loi doc responseText")',
+          '            (list T res)',
+          '          )',
+          '        )',
+          '      )',
+          '    )',
+          '  )',
+          ')',
+          '(defun THC:HttpGetCurl (url / sh tmpOut tmpErr cmd f line res errTxt)',
+          '  (setq sh (vl-catch-all-apply \'vlax-create-object (list "WScript.Shell")))',
+          '  (if (and sh (not (vl-catch-all-error-p sh)))',
+          '    (progn',
+          '      (setq tmpOut (vl-filename-mktemp "thc_out" nil ".txt"))',
+          '      (setq tmpErr (vl-filename-mktemp "thc_err" nil ".txt"))',
+          '      (setq cmd (strcat "cmd /c curl.exe -sS -L --max-time 15 \\"" url "\\" > \\"" tmpOut "\\" 2> \\"" tmpErr "\\""))',
+          '      (vl-catch-all-apply \'vlax-invoke-method (list sh \'Run cmd 0 :vlax-true))',
+          '      (vlax-release-object sh)',
+          '      (if (and tmpOut (findfile tmpOut))',
+          '        (progn (setq f (open tmpOut "r") res "") (if f (progn (while (setq line (read-line f)) (setq res (if (= res "") line (strcat res "\\n" line)))) (close f))) (vl-file-delete tmpOut))',
+          '      )',
+          '      (if (and tmpErr (findfile tmpErr))',
+          '        (progn (setq f (open tmpErr "r") errTxt "") (if f (progn (while (setq line (read-line f)) (setq errTxt (if (= errTxt "") line (strcat errTxt " " line)))) (close f))) (vl-file-delete tmpErr))',
+          '      )',
+          '      (if (and res (/= (vl-string-trim " \\t\\r\\n" res) ""))',
+          '        (list T res)',
+          '        (list nil (strcat "Curl: " (if (and errTxt (/= errTxt "")) errTxt "Khong phan hoi")))',
+          '      )',
+          '    )',
+          '    (list nil "Curl: Khong tao duoc WScript.Shell")',
+          '  )',
+          ')',
+          '(defun THC:HttpGet (url / r1 r2 r3)',
+          '  (setq r1 (THC:HttpGetWinHttp url))',
+          '  (if (car r1) r1 (progn (setq r2 (THC:HttpGetXmlHttp url)) (if (car r2) r2 (progn (setq r3 (THC:HttpGetCurl url)) (if (car r3) r3 (list nil (strcat (cadr r1) "\\n" (cadr r2) "\\n" (cadr r3))))))))',
+          ')',
+          '(defun THC:CheckLicense (/ mid regPath savedCode code url httpRes res)',
           '  (vl-load-com)',
           '  (setq mid (THC:GetMachineID))',
           '  (setq regPath "HKEY_CURRENT_USER\\\\Software\\\\TinHocClickLisp")',
           '  (setq savedCode (vl-registry-read regPath "OrderCode"))',
-          '  (setq code (if (and savedCode (/= savedCode "")) savedCode (getstring "\\nNhap Ma Don Hang (VD: CAD123456): ")))',
-          '  (if (or (null code) (= code "")) (progn (alert "Ban chua nhap Ma Don Hang!") (exit)))',
-          '  (setq url (strcat "https://tinhocclick.com/api/public/activate-lisp?format=text&orderCode=" (strcase code) "&machineId=" mid))',
-          '  (setq http (vlax-create-object "WinHttp.WinHttpRequest.5.1"))',
-          '  (vlax-invoke-method http \'Open "GET" url :vlax-false)',
-          '  (setq sendErr (vl-catch-all-apply \'vlax-invoke-method (list http \'Send)))',
-          '  (if (vl-catch-all-error-p sendErr) (progn (vlax-release-object http) (alert "Khong the ket noi may chu kiem tra ban quyen!") (exit)))',
-          '  (vl-catch-all-apply \'vlax-invoke-method (list http \'WaitForResponse 15))',
-          '  (setq res (vl-catch-all-apply \'vlax-get-property (list http \'ResponseText)))',
-          '  (vlax-release-object http)',
-          '  (if (vl-catch-all-error-p res) (progn (alert "Loi doc phan hoi tu may chu ban quyen!") (exit)))',
+          '  (setq code (if (and savedCode (/= (THC:CleanCode savedCode) "")) savedCode (getstring T "\\nNhap Ma Don Hang (VD: KHANH8016): ")))',
+          '  (setq code (if code (THC:CleanCode code) ""))',
+          '  (if (= code "") (progn (alert "Ban chua nhap Ma Don Hang!") (exit)))',
+          '  (setq url (strcat "https://tinhocclick.com/api/public/activate-lisp?format=text&orderCode=" code "&machineId=" mid))',
+          '  (setq httpRes (THC:HttpGet url))',
+          '  (if (not (car httpRes)) (progn (alert (strcat "Khong the ket noi may chu kiem tra ban quyen tinhocclick.com!\\n\\nChi tiet ky thuat:\\n" (cadr httpRes))) (exit)))',
+          '  (setq res (vl-string-trim " \\t\\r\\n" (cadr httpRes)))',
           '  (if (= res "OK")',
-          '    (progn (vl-registry-write regPath "OrderCode" (strcase code)) T)',
+          '    (progn (vl-registry-write regPath "OrderCode" code) T)',
           '    (progn (vl-registry-write regPath "OrderCode" "") (alert (strcat "LOI BAN QUYEN!\\n" res)) (exit))',
           '  )',
           ')',
-          '(THC:CheckLicense)',
           ';; === DAN CODE LISP CUA BAN O BEN DUOI DONG NAY ==='
         ].join('\\n');
 
