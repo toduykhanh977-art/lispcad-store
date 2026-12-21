@@ -575,6 +575,15 @@ function ensureBlogPosts(db) {
   return db.blogPosts;
 }
 
+app.get("/api/public/geo", (req, res) => {
+  const cfCountry = String(req.headers["cf-ipcountry"] || "").trim().toUpperCase();
+  const acceptLang = String(req.headers["accept-language"] || "").toLowerCase();
+  const isForeign = cfCountry
+    ? (cfCountry !== "VN" && cfCountry !== "XX" && cfCountry !== "T1")
+    : (acceptLang.length > 0 && !acceptLang.startsWith("vi"));
+  res.json({ ok: true, country: cfCountry || "UNKNOWN", isForeign });
+});
+
 app.get("/api/public/blog-posts", (req, res) => {
   const db = readDb();
   const posts = ensureBlogPosts(db)

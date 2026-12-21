@@ -151,6 +151,7 @@
     </ul>
 
     <div class="navbar-right">
+      <div id="thc-lang-slot" class="notranslate"></div>
       <div class="search-pill">
         <span>🔍</span>
         <input type="text" id="search-input" placeholder="Tìm kiếm..." oninput="handleSearch(this.value)">
@@ -197,6 +198,10 @@
         <button type="button" onclick="openOrderLookupModal()" style="flex: 1 1 240px; display: flex; align-items: center; justify-content: center; gap: 8px; background: linear-gradient(135deg, #0d9488 0%, #0f766e 100%); color: #ffffff; border: none; border-radius: 12px; padding: 12px 18px; font-size: 0.98rem; font-weight: 800; cursor: pointer; box-shadow: 0 4px 12px rgba(13, 148, 136, 0.28); white-space: nowrap;">
           <span>📥 Lấy Lại Link Đã Mua (Nhập SĐT)</span>
         </button>
+        <div class="thc-lang-pill notranslate" style="padding: 4px 6px; align-self: center;" title="Select Language / Chọn ngôn ngữ">
+          <button type="button" class="thc-lang-btn active" data-lang="vi" onclick="thcSetLang('vi')" style="padding: 8px 12px; font-size: 0.85rem;">🇻🇳 Tiếng Việt</button>
+          <button type="button" class="thc-lang-btn" data-lang="en" onclick="thcSetLang('en')" style="padding: 8px 12px; font-size: 0.85rem;">🇺🇸 English</button>
+        </div>
       </div>
     </div>
 
@@ -2732,5 +2737,6 @@
       <div style="color: #64748b; font-size: 0.8rem;">Hỗ trợ kỹ thuật: khanhksxd30@gmail.com | Zalo: 0329.778.016</div>
     </div>
   </footer>
+  <script src="/js/lang-switch.js"></script>
 </body>
 </html>

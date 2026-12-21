@@ -466,6 +466,12 @@
 
   setupBlogPwaInstall();
 
+  if (!window.__thcLangSwitchLoaded && !document.querySelector('script[src*="/js/lang-switch.js"]')) {
+    const ls = document.createElement('script');
+    ls.src = '/js/lang-switch.js';
+    document.body.appendChild(ls);
+  }
+
   window.initThcUnlockWidget = renderUnlockWidget;
   if (!window.THC_MANUAL_UNLOCK_INIT) {
     renderUnlockWidget({});
