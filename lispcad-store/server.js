@@ -1278,6 +1278,9 @@ app.get("/api/public/check-order/:orderCode", (req, res) => {
     }
   }
 
+  const reqLang = String(req.query.lang || "").trim().toLowerCase();
+  const preferEn = (reqLang && reqLang !== "vi") || order.paymentGateway === "paypal";
+
   const getFilesForOrder = (o) => {
     if (o.status !== "PAID") return [];
     const prod = allItems.find(p => p.id === o.productId);
@@ -1287,13 +1290,26 @@ app.get("/api/public/check-order/:orderCode", (req, res) => {
         url: `/download/${o.orderCode}?fileIndex=${idx}`
       }));
     }
+    const hasEn = Boolean(prod && prod.downloadUrlEn && String(prod.downloadUrlEn).trim());
+    const baseName = (prod && (prod.name || prod.title)) || o.productName || "Tải file";
+    if (hasEn) {
+      const orderPreferEn = (reqLang && reqLang !== "vi") || o.paymentGateway === "paypal";
+      const viItem = { name: `${baseName} (Tiếng Việt)`, url: `/download/${o.orderCode}?lang=vi`, lang: "vi" };
+      const enItem = { name: `${baseName} (English)`, url: `/download/${o.orderCode}?lang=en`, lang: "en" };
+      return orderPreferEn ? [enItem, viItem] : [viItem, enItem];
+    }
     if (prod) {
-      return [{ name: prod.name || prod.title || o.productName, url: `/download/${o.orderCode}` }];
+      return [{ name: baseName, url: `/download/${o.orderCode}` }];
     }
     return [{ name: o.productName || "Tải file", url: `/download/${o.orderCode}` }];
   };
 
   const downloadFiles = getFilesForOrder(order);
+  const mainProd = allItems.find(p => p.id === order.productId);
+  const mainHasEn = Boolean(mainProd && mainProd.downloadUrlEn && String(mainProd.downloadUrlEn).trim());
+  const mainDownloadUrl = isPaid
+    ? (mainHasEn ? `/download/${order.orderCode}?lang=${preferEn ? "en" : "vi"}` : `/download/${order.orderCode}`)
+    : null;
 
   let bundleOrders = [];
   if (order.bundleOrderCode) {
@@ -1301,13 +1317,19 @@ app.get("/api/public/check-order/:orderCode", (req, res) => {
       .filter(o => o.bundleOrderCode === order.bundleOrderCode)
       .map(o => {
         const prod = allItems.find(x => x.id === o.productId);
+        const itemHasEn = Boolean(prod && prod.downloadUrlEn && String(prod.downloadUrlEn).trim());
+        const itemPreferEn = (reqLang && reqLang !== "vi") || o.paymentGateway === "paypal";
         return {
           orderCode: o.orderCode,
           productName: o.productName,
           amount: o.amount,
           isPaid: o.status === "PAID",
           requireLicense: !!(prod && prod.requireLicense === true),
-          downloadUrl: o.status === "PAID" ? `/download/${o.orderCode}` : null,
+          hasEnglishVersion: itemHasEn,
+          preferEnglish: itemHasEn && itemPreferEn,
+          downloadUrl: o.status === "PAID"
+            ? (itemHasEn ? `/download/${o.orderCode}?lang=${itemPreferEn ? "en" : "vi"}` : `/download/${o.orderCode}`)
+            : null,
           downloadFiles: getFilesForOrder(o)
         };
       });
@@ -1323,7 +1345,9 @@ app.get("/api/public/check-order/:orderCode", (req, res) => {
     customerPhone: order.customerPhone,
     deliveryMethod: order.deliveryMethod || "download",
     requireLicense: requireLicense,
-    downloadUrl: isPaid ? `/download/${order.orderCode}` : null,
+    hasEnglishVersion: mainHasEn,
+    preferEnglish: mainHasEn && preferEn,
+    downloadUrl: mainDownloadUrl,
     downloadFiles,
     bundleOrders: bundleOrders.length > 1 ? bundleOrders : [],
     adminZalo: (db.paymentSettings && db.paymentSettings.zaloLink) || "https://zalo.me/0329778016"
@@ -1395,13 +1419,23 @@ app.get("/download/:orderCode", (req, res) => {
   writeDb(db);
   // Chỉ gửi email khi thanh toán thành công (tắt thông báo mỗi lần khách tải file để tránh spam Gmail)
 
-  // Lấy link tải từ fileIndex (nếu có nhiều file như PDF + RAR) hoặc file đầu tiên
+  // Lấy link tải từ fileIndex (nếu có nhiều file như PDF + RAR), hỗ trợ chọn bản Tiếng Anh (?lang=en) hoặc Tiếng Việt (?lang=vi)
   const fileIndex = req.query.fileIndex !== undefined ? parseInt(req.query.fileIndex) : 0;
+  const reqLang = String(req.query.lang || "").trim().toLowerCase();
+  const hasEn = Boolean(product.downloadUrlEn && String(product.downloadUrlEn).trim());
+  const useEn = req.query.fileIndex === undefined && hasEn && (
+    reqLang === "en" || (reqLang !== "vi" && order.paymentGateway === "paypal")
+  );
+
   const chosenFile = (product.files && product.files.length > 0)
     ? (product.files[fileIndex] || product.files[0])
     : null;
-  const dlUrl = (chosenFile && chosenFile.url) ? chosenFile.url : (product.downloadUrl || "");
-  const dlType = (chosenFile && chosenFile.type) ? chosenFile.type : (product.downloadType || "link");
+  const dlUrl = chosenFile && chosenFile.url
+    ? chosenFile.url
+    : (useEn ? product.downloadUrlEn : (product.downloadUrl || ""));
+  const dlType = chosenFile && chosenFile.type
+    ? chosenFile.type
+    : (useEn ? (product.downloadTypeEn || "local") : (product.downloadType || "link"));
 
   // Nếu là link ngoài (Google Drive, OneDrive, v.v.)
   if (dlType === "link" && dlUrl) {
@@ -1423,7 +1457,8 @@ app.get("/download/:orderCode", (req, res) => {
   }
 
   if (fs.existsSync(filePath)) {
-    const safeFilename = `${product.name.replace(/[^a-zA-Z0-9_\-\.]/g, "_")}.lsp`;
+    const ext = path.extname(filePath) || ".lsp";
+    const safeFilename = `${(product.name || "LispCAD").replace(/[^a-zA-Z0-9_\-\.]/g, "_")}${useEn ? "_EN" : ""}${ext}`;
     res.setHeader("Content-Disposition", `attachment; filename="${safeFilename}"`);
     res.setHeader("Content-Type", "application/octet-stream");
     return fs.createReadStream(filePath).pipe(res);
@@ -1736,15 +1771,16 @@ app.post("/api/admin/password", requireAdmin, (req, res) => {
   res.json({ success: true, message: "Đã đổi mật khẩu thành công!" });
 });
 
-// Thêm / Cập nhật sản phẩm LispCAD (hỗ trợ file Lisp và nhiều ảnh minh họa/GIF)
+// Thêm / Cập nhật sản phẩm LispCAD (hỗ trợ file Lisp VN + EN và nhiều ảnh minh họa/GIF)
 app.post("/api/admin/product", requireAdmin, upload.fields([
   { name: "lispFile", maxCount: 1 },
+  { name: "lispFileEn", maxCount: 1 },
   { name: "imageFile", maxCount: 20 },
   { name: "imageFiles", maxCount: 20 },
   { name: "prodImages", maxCount: 20 }
 ]), (req, res) => {
   const db = readDb();
-  const { id, name, category, price, oldPrice, priceUsd, oldPriceUsd, description, commands, instructions, videoUrl, downloadType, downloadUrl, isActive, imageUrl, existingImages } = req.body;
+  const { id, name, category, price, oldPrice, priceUsd, oldPriceUsd, description, commands, instructions, videoUrl, downloadType, downloadUrl, downloadTypeEn, downloadUrlEn, clearDownloadEn, isActive, imageUrl, existingImages } = req.body;
 
   let product = db.products.find(p => p.id === id);
 
@@ -1813,7 +1849,7 @@ app.post("/api/admin/product", requireAdmin, upload.fields([
     product.images = product.imageUrl ? [product.imageUrl] : [];
   }
 
-  // Xử lý file tải về cho khách hàng
+  // Xử lý file tải về cho khách hàng (Bản Tiếng Việt - mặc định)
   if (downloadType === "link") {
     product.downloadUrl = downloadUrl || "";
   } else if (req.files && req.files['lispFile'] && req.files['lispFile'][0]) {
@@ -1822,6 +1858,22 @@ app.post("/api/admin/product", requireAdmin, upload.fields([
     persistFileToMongo(lspFile);
   } else if (!product.downloadUrl) {
     product.downloadUrl = "/files/AutoCAD_Pro_Toolbox.lsp";
+  }
+
+  // Xử lý file tải về phiên bản Tiếng Anh (International - tùy chọn)
+  if (clearDownloadEn === "true" || clearDownloadEn === true) {
+    product.downloadTypeEn = "local";
+    product.downloadUrlEn = "";
+  } else if (downloadTypeEn === "link") {
+    product.downloadTypeEn = "link";
+    product.downloadUrlEn = (downloadUrlEn || "").trim();
+  } else {
+    product.downloadTypeEn = "local";
+    if (req.files && req.files['lispFileEn'] && req.files['lispFileEn'][0]) {
+      const lspFileEn = req.files['lispFileEn'][0];
+      product.downloadUrlEn = `/uploads/${lspFileEn.filename}`;
+      persistFileToMongo(lspFileEn);
+    }
   }
 
   writeDb(db);

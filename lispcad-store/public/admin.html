@@ -909,8 +909,8 @@
           </small>
         </div>
 
-        <div class="form-group">
-          <label><strong>Hình thức cấp file cho khách:</strong></label>
+        <div class="form-group" style="background: rgba(14, 165, 233, 0.06); border: 1px solid #1e3a5f; border-radius: 10px; padding: 12px 14px; margin-top: 12px;">
+          <label style="color: #38bdf8; font-weight: 700; display: block; margin-bottom: 6px;">🇻🇳 Phiên bản Tiếng Việt (Mặc định):</label>
           <div style="margin: 8px 0;">
             <label style="margin-right: 20px; cursor: pointer;">
               <input type="radio" name="downloadType" value="local" checked onchange="toggleDownloadType()"> Tải file (.lsp / .zip) từ máy lên
@@ -919,17 +919,44 @@
               <input type="radio" name="downloadType" value="link" onchange="toggleDownloadType()"> Dán link Google Drive / OneDrive
             </label>
           </div>
+
+          <div class="form-group" id="group-file-upload" style="margin-bottom: 0;">
+            <label for="prod-file">Chọn file LispCAD Tiếng Việt (.lsp hoặc .zip)</label>
+            <input type="file" id="prod-file" accept=".lsp,.zip,.rar">
+            <small id="current-file-label" style="color: var(--text-muted); display: block; margin-top: 4px;"></small>
+          </div>
+
+          <div class="form-group" id="group-file-link" style="display: none; margin-bottom: 0;">
+            <label for="prod-link">Dán Đường Link Tải Bản Tiếng Việt (Google Drive / Dropbox)</label>
+            <input type="url" id="prod-link" placeholder="https://drive.google.com/file/d/...">
+          </div>
         </div>
 
-        <div class="form-group" id="group-file-upload">
-          <label for="prod-file">Chọn file LispCAD từ máy tính (.lsp hoặc .zip)</label>
-          <input type="file" id="prod-file" accept=".lsp,.zip,.rar">
-          <small id="current-file-label" style="color: var(--text-muted); display: block; margin-top: 4px;"></small>
-        </div>
+        <div class="form-group" style="background: rgba(16, 185, 129, 0.06); border: 1px solid #1e4d3b; border-radius: 10px; padding: 12px 14px; margin-top: 12px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px;">
+            <label style="color: #34d399; font-weight: 700; margin: 0;">🇬🇧 Phiên bản Tiếng Anh (International — Tùy chọn):</label>
+            <button type="button" id="btn-clear-en-file" onclick="clearEnglishFile()" style="display: none; background: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.4); border-radius: 6px; padding: 3px 8px; font-size: 0.75rem; cursor: pointer;">🗑️ Gỡ bản EN</button>
+          </div>
+          <small style="color: var(--text-muted); display: block; margin-bottom: 8px;">Khách nước ngoài / thanh toán PayPal (USD) sẽ tự động tải bản này. Nếu bỏ trống, hệ thống giao bản mặc định ở trên.</small>
+          <div style="margin: 8px 0;">
+            <label style="margin-right: 20px; cursor: pointer;">
+              <input type="radio" name="downloadTypeEn" value="local" checked onchange="toggleDownloadTypeEn()"> Tải file EN (.lsp / .zip) từ máy lên
+            </label>
+            <label style="cursor: pointer;">
+              <input type="radio" name="downloadTypeEn" value="link" onchange="toggleDownloadTypeEn()"> Dán link Google Drive / OneDrive (EN)
+            </label>
+          </div>
 
-        <div class="form-group" id="group-file-link" style="display: none;">
-          <label for="prod-link">Dán Đường Link Tải (Google Drive / Dropbox)</label>
-          <input type="url" id="prod-link" placeholder="https://drive.google.com/file/d/...">
+          <div class="form-group" id="group-file-upload-en" style="margin-bottom: 0;">
+            <label for="prod-file-en">Chọn file LispCAD Tiếng Anh (.lsp hoặc .zip)</label>
+            <input type="file" id="prod-file-en" accept=".lsp,.zip,.rar">
+            <small id="current-file-label-en" style="color: var(--text-muted); display: block; margin-top: 4px;"></small>
+          </div>
+
+          <div class="form-group" id="group-file-link-en" style="display: none; margin-bottom: 0;">
+            <label for="prod-link-en">Dán Đường Link Tải Bản Tiếng Anh (Google Drive / Dropbox)</label>
+            <input type="url" id="prod-link-en" placeholder="https://drive.google.com/file/d/...">
+          </div>
         </div>
 
         <div class="form-group" style="margin-top: 15px;">
@@ -1635,7 +1662,10 @@
             </div>
           </td>
           <td><code style="color: var(--accent-cyan);">${p.commands || 'N/A'}</code></td>
-          <td>${p.downloadType === 'link' ? '<a href="' + p.downloadUrl + '" target="_blank" style="color: var(--accent-cyan);">Đường link</a>' : 'File nội bộ'}</td>
+          <td>
+            ${p.downloadType === 'link' ? '<a href="' + p.downloadUrl + '" target="_blank" style="color: var(--accent-cyan);">VN: Link</a>' : '<span style="color: #38bdf8;">🇻🇳 VN: Nội bộ</span>'}
+            ${p.downloadUrlEn ? `<br><span style="color: #34d399; font-size: 0.78rem; font-weight: 700;">🇬🇧 EN: ${p.downloadTypeEn === 'link' ? '<a href="' + p.downloadUrlEn + '" target="_blank" style="color: #34d399;">Link</a>' : 'Nội bộ'}</span>` : ''}
+          </td>
           <td>${p.isActive ? '<span class="status-badge status-paid">Đang bán</span>' : '<span class="status-badge status-pending">Đã ẩn</span>'}</td>
           <td>
             <button class="btn-sm" style="background: #0ea5e9; color: #fff;" onclick="copyShareLinkAdmin('lisp', '${p.id}')" title="Copy link chia sẻ">🔗 Link</button>
@@ -1739,6 +1769,11 @@
       document.getElementById('prod-file').value = '';
       document.getElementById('prod-link').value = '';
       document.getElementById('current-file-label').innerText = '';
+      document.getElementById('prod-file-en').value = '';
+      document.getElementById('prod-link-en').value = '';
+      document.getElementById('current-file-label-en').innerText = '';
+      document.getElementById('btn-clear-en-file').style.display = 'none';
+      window._clearEnFileFlag = false;
       document.getElementById('prod-downloads').value = 120;
       document.getElementById('prod-active').checked = true;
       document.querySelector('input[name="prodRequireLicense"][value="false"]').checked = true;
@@ -1751,6 +1786,8 @@
 
       document.querySelector('input[name="downloadType"][value="local"]').checked = true;
       toggleDownloadType();
+      document.querySelector('input[name="downloadTypeEn"][value="local"]').checked = true;
+      toggleDownloadTypeEn();
       document.getElementById('product-modal').style.display = 'block';
     }
 
@@ -1787,11 +1824,29 @@
       if (p.downloadType === 'link') {
         document.querySelector('input[name="downloadType"][value="link"]').checked = true;
         document.getElementById('prod-link').value = p.downloadUrl || '';
+        document.getElementById('current-file-label').innerText = '';
       } else {
         document.querySelector('input[name="downloadType"][value="local"]').checked = true;
+        document.getElementById('prod-link').value = '';
         document.getElementById('current-file-label').innerText = 'File hiện tại: ' + (p.downloadUrl || 'Mặc định');
       }
+      document.getElementById('prod-file').value = '';
       toggleDownloadType();
+
+      window._clearEnFileFlag = false;
+      document.getElementById('prod-file-en').value = '';
+      if (p.downloadTypeEn === 'link') {
+        document.querySelector('input[name="downloadTypeEn"][value="link"]').checked = true;
+        document.getElementById('prod-link-en').value = p.downloadUrlEn || '';
+        document.getElementById('current-file-label-en').innerText = '';
+      } else {
+        document.querySelector('input[name="downloadTypeEn"][value="local"]').checked = true;
+        document.getElementById('prod-link-en').value = '';
+        document.getElementById('current-file-label-en').innerText = p.downloadUrlEn ? ('File EN hiện tại: ' + p.downloadUrlEn) : 'Chưa có file bản Tiếng Anh';
+      }
+      document.getElementById('btn-clear-en-file').style.display = p.downloadUrlEn ? 'inline-block' : 'none';
+      toggleDownloadTypeEn();
+
       document.getElementById('product-modal').style.display = 'block';
     }
 
@@ -1808,6 +1863,25 @@
         document.getElementById('group-file-upload').style.display = 'block';
         document.getElementById('group-file-link').style.display = 'none';
       }
+    }
+
+    function toggleDownloadTypeEn() {
+      const type = document.querySelector('input[name="downloadTypeEn"]:checked').value;
+      if (type === 'link') {
+        document.getElementById('group-file-upload-en').style.display = 'none';
+        document.getElementById('group-file-link-en').style.display = 'block';
+      } else {
+        document.getElementById('group-file-upload-en').style.display = 'block';
+        document.getElementById('group-file-link-en').style.display = 'none';
+      }
+    }
+
+    function clearEnglishFile() {
+      window._clearEnFileFlag = true;
+      document.getElementById('prod-file-en').value = '';
+      document.getElementById('prod-link-en').value = '';
+      document.getElementById('current-file-label-en').innerText = 'Đã đánh dấu gỡ bỏ bản Tiếng Anh (bấm Lưu để áp dụng)';
+      document.getElementById('btn-clear-en-file').style.display = 'none';
     }
 
     async function saveProduct(e) {
@@ -1851,6 +1925,19 @@
         const fileInput = document.getElementById('prod-file');
         if (fileInput.files[0]) {
           form.append('lispFile', fileInput.files[0]);
+        }
+      }
+
+      const downloadTypeEn = document.querySelector('input[name="downloadTypeEn"]:checked').value;
+      form.append('downloadTypeEn', downloadTypeEn);
+      if (window._clearEnFileFlag) {
+        form.append('clearDownloadEn', 'true');
+      } else if (downloadTypeEn === 'link') {
+        form.append('downloadUrlEn', document.getElementById('prod-link-en').value);
+      } else {
+        const fileInputEn = document.getElementById('prod-file-en');
+        if (fileInputEn.files[0]) {
+          form.append('lispFileEn', fileInputEn.files[0]);
         }
       }
 
