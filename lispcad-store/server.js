@@ -65,6 +65,74 @@ app.get("/uploads/:filename", async (req, res, next) => {
   next();
 });
 
+function escapeHtmlAttr(str) {
+  return String(str || "")
+    .replace(/&/g, "&amp;")
+    .replace(/"/g, "&quot;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+}
+
+// Inject Open Graph / SEO meta động khi chia sẻ link ?lisp=... hoặc ?doc=... lên Zalo, Facebook, Messenger
+app.get(["/", "/index.html"], (req, res, next) => {
+  const lispId = String(req.query.lisp || "").trim();
+  const docId = String(req.query.doc || req.query.filecad || "").trim();
+  if (!lispId && !docId) return next();
+
+  try {
+    const db = readDb();
+    const item = lispId
+      ? (db.products || []).find(p => p.id === lispId)
+      : (db.documents || []).find(d => d.id === docId);
+
+    if (!item) return next();
+
+    const indexPath = path.join(__dirname, "public", "index.html");
+    let html = fs.readFileSync(indexPath, "utf8");
+
+    const proto = String(req.headers["x-forwarded-proto"] || req.protocol || "https").split(",")[0].trim();
+    const host = req.get("host") || "tinhocclick.com";
+    const origin = `${proto}://${host}`;
+
+    const rawTitle = (item.name || item.title || "LispCAD Tin Học Click").trim();
+    const fullTitle = `${rawTitle} - Tin Học Click`;
+
+    const cmdPrefix = item.commands ? `Lệnh: ${item.commands} | ` : "";
+    const cleanDesc = String(item.description || "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
+    const fullDesc = (cmdPrefix + cleanDesc).slice(0, 220) || "Công cụ AutoLISP / Tài liệu AutoCAD chuẩn tại TinHocClick.com";
+
+    let rawImg = (Array.isArray(item.images) && item.images.length > 0 && item.images[0])
+      ? item.images[0]
+      : (item.imageUrl || "/images/app-icon-512.png");
+    rawImg = String(rawImg).trim();
+    const fullImg = rawImg.startsWith("http") ? rawImg : `${origin}${rawImg.startsWith("/") ? "" : "/"}${rawImg}`;
+
+    const paramKey = lispId ? "lisp" : (req.query.filecad ? "filecad" : "doc");
+    const pageUrl = `${origin}/?${paramKey}=${encodeURIComponent(lispId || docId)}`;
+
+    const eTitle = escapeHtmlAttr(fullTitle);
+    const eDesc = escapeHtmlAttr(fullDesc);
+    const eImg = escapeHtmlAttr(fullImg);
+    const eUrl = escapeHtmlAttr(pageUrl);
+
+    html = html
+      .replace(/<title>[\s\S]*?<\/title>/i, `<title>${eTitle}</title>`)
+      .replace(/<meta\s+name="description"\s+content="[^"]*"\s*>/i, `<meta name="description" content="${eDesc}">`)
+      .replace(/<meta\s+property="og:title"\s+content="[^"]*"\s*>/i, `<meta property="og:title" content="${eTitle}">`)
+      .replace(/<meta\s+property="og:description"\s+content="[^"]*"\s*>/i, `<meta property="og:description" content="${eDesc}">`)
+      .replace(/<meta\s+property="og:image"\s+content="[^"]*"\s*>/i, `<meta property="og:image" content="${eImg}">`)
+      .replace(/<meta\s+property="og:url"\s+content="[^"]*"\s*>/i, `<meta property="og:url" content="${eUrl}">`)
+      .replace(/<meta\s+name="twitter:title"\s+content="[^"]*"\s*>/i, `<meta name="twitter:title" content="${eTitle}">`)
+      .replace(/<meta\s+name="twitter:description"\s+content="[^"]*"\s*>/i, `<meta name="twitter:description" content="${eDesc}">`)
+      .replace(/<meta\s+name="twitter:image"\s+content="[^"]*"\s*>/i, `<meta name="twitter:image" content="${eImg}">`);
+
+    res.setHeader("Content-Type", "text/html; charset=utf-8");
+    return res.send(html);
+  } catch (e) {
+    return next();
+  }
+});
+
 app.use(express.static(path.join(__dirname, "public")));
 app.use("/files", express.static(path.join(__dirname, "files")));
 

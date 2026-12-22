@@ -5,6 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>AutoCAD Tin Học Click vn - Kho LispCAD, Khóa Học AutoCAD 2D &amp; Tài Liệu Kỹ Thuật</title>
   <meta name="description" content="AutoCAD Tin Học Click (tinhocclick.com) cung cấp bộ công cụ AutoLISP tương thích AutoCAD 2007-2027, khóa học AutoCAD 2D thực chiến, thư viện file CAD và bài viết hướng dẫn kỹ thuật xây dựng.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Tin Học Click - AutoCAD &amp; LispCAD">
+  <meta property="og:title" content="AutoCAD Tin Học Click vn - Kho LispCAD, Khóa Học AutoCAD 2D &amp; Tài Liệu Kỹ Thuật">
+  <meta property="og:description" content="AutoCAD Tin Học Click (tinhocclick.com) cung cấp bộ công cụ AutoLISP tương thích AutoCAD 2007-2027, khóa học AutoCAD 2D thực chiến, thư viện file CAD và bài viết hướng dẫn kỹ thuật xây dựng.">
+  <meta property="og:image" content="https://tinhocclick.com/images/app-icon-512.png">
+  <meta property="og:url" content="https://tinhocclick.com/">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="AutoCAD Tin Học Click vn - Kho LispCAD, Khóa Học AutoCAD 2D &amp; Tài Liệu Kỹ Thuật">
+  <meta name="twitter:description" content="AutoCAD Tin Học Click (tinhocclick.com) cung cấp bộ công cụ AutoLISP tương thích AutoCAD 2007-2027, khóa học AutoCAD 2D thực chiến, thư viện file CAD và bài viết hướng dẫn kỹ thuật xây dựng.">
+  <meta name="twitter:image" content="https://tinhocclick.com/images/app-icon-512.png">
   <meta name="google-adsense-account" content="ca-pub-4552616057910500">
   <meta name="theme-color" content="#0284c7">
   <link rel="manifest" href="/manifest.json">
@@ -2198,7 +2208,8 @@
         currentOrder = await res.json();
         if (currentOrder.success && currentOrder.isPaid) {
           cart = [];
-          saveCart();
+          localStorage.setItem('cart_lispcad', JSON.stringify(cart));
+          updateCartBadge();
           window.location.href = `/success.html?orderCode=${currentOrder.orderCode}&delivery=${deliveryMethod || 'download'}`;
           return;
         }
